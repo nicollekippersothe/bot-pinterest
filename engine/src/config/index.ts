@@ -91,6 +91,13 @@ export const config = {
     /** Comissão mínima (%). */
     minCommission: asInt(process.env.AFFILIATE_MIN_COMMISSION, 5),
     minSales: asInt(process.env.AFFILIATE_MIN_SALES, 100),
+    /** Teto de preço em R$: "achadinho" é compra por impulso. Sem teto, a comissão em reais favorece móveis caros. */
+    maxPrice: Number(process.env.AFFILIATE_MAX_PRICE ?? 150),
+    /** Palavras de produtos fora do nicho (casa e cozinha). `*` no fim aceita variações (automotiv* = automotivo, automotiva). */
+    blockTerms: (process.env.AFFILIATE_BLOCK_TERMS ?? 'automotiv*,veicular,pneu,pneus,moto,motos,carro,carros')
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean),
     minRating: Number(process.env.AFFILIATE_MIN_RATING ?? 4.5),
   },
 

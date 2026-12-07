@@ -128,10 +128,21 @@ export function mapNode(node: ApiNode): MinedOffer | null {
   };
 }
 
+const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** True se o título tem alguma palavra proibida (palavra inteira, para "carro" não pegar "carrinho"). */
+export function isOffNiche(title: string, terms = config.affiliateApi.blockTerms): boolean {
+  if (terms.length === 0) return false;
+  const parts = terms.map((term) => (term.endsWith('*') ? `${escapeRegex(term.slice(0, -1))}\\w*` : escapeRegex(term)));
+  return new RegExp(`(?<![\\p{L}\\p{N}])(?:${parts.join('|')})(?![\\p{L}\\p{N}])`, 'iu').test(title);
+}
+
 /** Quais critérios reprovam a oferta (vazio = passa). Usado só para diagnóstico no log. */
 export function failedFilters(offer: MinedOffer): string[] {
-  const { minCommission, minSales, minRating } = config.affiliateApi;
+  const { minCommission, minSales, minRating, maxPrice } = config.affiliateApi;
   const failed: string[] = [];
+  if (maxPrice > 0 && offer.price > maxPrice) failed.push('preço');
+  if (isOffNiche(offer.title)) failed.push('fora do nicho');
   if ((offer.commissionRate ?? 0) < minCommission) failed.push('comissão');
   if ((offer.sold ?? 0) < minSales) failed.push('vendas');
   if ((offer.rating ?? 0) < minRating) failed.push('nota');
@@ -140,12 +151,7 @@ export function failedFilters(offer: MinedOffer): string[] {
 
 /** Critério mínimo de qualidade: comissão, vendas e nota. */
 export function passesFilters(offer: MinedOffer): boolean {
-  const { minCommission, minSales, minRating } = config.affiliateApi;
-  return (
-    (offer.commissionRate ?? 0) >= minCommission &&
-    (offer.sold ?? 0) >= minSales &&
-    (offer.rating ?? 0) >= minRating
-  );
+  return failedFilters(offer).length === 0;
 }
 
 function payout(offer: MinedOffer): number {
