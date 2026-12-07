@@ -58,18 +58,34 @@ async function graphql<T>(query: string): Promise<T> {
   return json.data as T;
 }
 
-async function fetchNodes(keyword: string, page: number): Promise<ApiNode[]> {
+/** Repete chamadas que falham por erro transitório da API ("System Error" aparece em páginas aleatórias). */
+export async function withRetry<T>(fn: () => Promise<T>, attempts = 3, delayMs = 1500): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      return await fn();
+    } catch (error) {
+      lastError = error;
+      const transient = /System Error|10000|timeout|aborted|fetch failed/i.test((error as Error).message);
+      if (!transient || attempt === attempts) break;
+      await new Promise((resolve) => setTimeout(resolve, delayMs * attempt));
+    }
+  }
+  throw lastError;
+}
+
+async function fetchNodes(keyword: string, page: number, sort: number): Promise<ApiNode[]> {
   const build = (withImage: boolean) =>
-    `{ productOfferV2(keyword: ${JSON.stringify(keyword)}, sortType: 5, page: ${page}, limit: 40) { nodes { ${BASE_FIELDS}${withImage ? ' imageUrl' : ''} } } }`;
+    `{ productOfferV2(keyword: ${JSON.stringify(keyword)}, sortType: ${sort}, page: ${page}, limit: 40) { nodes { ${BASE_FIELDS}${withImage ? ' imageUrl' : ''} } } }`;
 
   try {
-    const data = await graphql<{ productOfferV2: { nodes: ApiNode[] } }>(build(imageFieldAvailable));
+    const data = await withRetry(() => graphql<{ productOfferV2: { nodes: ApiNode[] } }>(build(imageFieldAvailable)));
     return data.productOfferV2.nodes ?? [];
   } catch (error) {
     if (imageFieldAvailable && /imageUrl/i.test((error as Error).message)) {
       logger.warn('A API não expõe imageUrl; seguindo sem ele (o datafeed completa a imagem).');
       imageFieldAvailable = false;
-      const data = await graphql<{ productOfferV2: { nodes: ApiNode[] } }>(build(false));
+      const data = await withRetry(() => graphql<{ productOfferV2: { nodes: ApiNode[] } }>(build(false)));
       return data.productOfferV2.nodes ?? [];
     }
     throw error;
@@ -112,6 +128,16 @@ export function mapNode(node: ApiNode): MinedOffer | null {
   };
 }
 
+/** Quais critérios reprovam a oferta (vazio = passa). Usado só para diagnóstico no log. */
+export function failedFilters(offer: MinedOffer): string[] {
+  const { minCommission, minSales, minRating } = config.affiliateApi;
+  const failed: string[] = [];
+  if ((offer.commissionRate ?? 0) < minCommission) failed.push('comissão');
+  if ((offer.sold ?? 0) < minSales) failed.push('vendas');
+  if ((offer.rating ?? 0) < minRating) failed.push('nota');
+  return failed;
+}
+
 /** Critério mínimo de qualidade: comissão, vendas e nota. */
 export function passesFilters(offer: MinedOffer): boolean {
   const { minCommission, minSales, minRating } = config.affiliateApi;
@@ -132,7 +158,7 @@ export const apiMiner: Miner = {
   name: 'api',
 
   async mine(options: MinerOptions = {}): Promise<MinedOffer[]> {
-    const { appId, secret, pages } = config.affiliateApi;
+    const { appId, secret, pages, sorts } = config.affiliateApi;
     if (!appId || !secret) {
       throw new Error('Fonte "api" exige AFFILIATE_APP_ID e AFFILIATE_SECRET.');
     }
@@ -145,20 +171,23 @@ export const apiMiner: Miner = {
     let failures = 0;
     let lastError = '';
 
+    const sortList = sorts.length > 0 ? sorts : [2];
     for (const keyword of keywords) {
-      for (let page = 1; page <= pages; page++) {
-        calls++;
-        try {
-          for (const node of await fetchNodes(keyword, page)) {
-            const offer = mapNode(node);
-            if (offer && !byKey.has(offer.productKey)) byKey.set(offer.productKey, offer);
+      for (const sort of sortList) {
+        for (let page = 1; page <= pages; page++) {
+          calls++;
+          try {
+            for (const node of await fetchNodes(keyword, page, sort)) {
+              const offer = mapNode(node);
+              if (offer && !byKey.has(offer.productKey)) byKey.set(offer.productKey, offer);
+            }
+          } catch (error) {
+            failures++;
+            lastError = (error as Error).message;
+            logger.warn(`"${keyword}" ordem ${sort} página ${page}: ${lastError}`);
           }
-        } catch (error) {
-          failures++;
-          lastError = (error as Error).message;
-          logger.warn(`"${keyword}" página ${page}: ${lastError}`);
+          await sleep(300);
         }
-        await sleep(300);
       }
     }
 
@@ -169,6 +198,10 @@ export const apiMiner: Miner = {
 
     const candidates = [...byKey.values()];
     const good = candidates.filter(passesFilters);
+    // Mostra por que os produtos caem: sem isso, "poucos passam" não diz qual filtro está apertado demais.
+    const reasons: Record<string, number> = {};
+    for (const offer of candidates) for (const reason of failedFilters(offer)) reasons[reason] = (reasons[reason] ?? 0) + 1;
+    logger.info(`Reprovados por critério (um produto pode ter mais de um): ${JSON.stringify(reasons)}`);
     // Só o que ainda não está no banco: sem isso o topo do ranking é sempre o mesmo.
     const fresh = filterNewOffers(good);
     logger.info(
