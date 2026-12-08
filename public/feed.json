@@ -1,5 +1,26 @@
 [
   {
+    "id": 76,
+    "feedAt": "2026-12-08T23:21:45.397Z",
+    "title": "Henna Menela Profissional para Designer de Sobrancelhas Escolha Sua Cor 2,5g - Com Fixador e…",
+    "description": "Henna Menela Profissional para Designer de Sobrancelhas Escolha Sua Cor 2,5g - Com Fixador e Nanotecnologia sai por R$ 46,90 na Shopee.",
+    "hashtags": [
+      "#achadinhos",
+      "#promocao",
+      "#shopee",
+      "#ofertadodia",
+      "#economia"
+    ],
+    "pinterestDescription": "#publi #ad Henna Menela Profissional para Designer de Sobrancelhas Escolha Sua Cor 2,5g - Com Fixador e Nanotecnologia sai por R$ 46,90 na Shopee.\n\n#achadinhos #promocao #shopee #ofertadodia #economia",
+    "imageUrl": "https://bot-pinterest.vercel.app/pins/76-henna-menela-profissional-para-designer-.jpg",
+    "link": "https://s.shopee.com.br/7KzAcHGSOC",
+    "price": 46.9,
+    "originalPrice": null,
+    "discount": 0,
+    "commissionRate": 36,
+    "category": null
+  },
+  {
     "id": 24,
     "feedAt": "2026-11-25T21:06:29.255Z",
     "title": "Suporte Organizador Porta Copos Descartáveis Para Café Água Cozinha Escritório Cantinho do café…",
@@ -102,27 +123,6 @@
     "originalPrice": null,
     "discount": 0,
     "commissionRate": 5.5,
-    "category": null
-  },
-  {
-    "id": 17,
-    "feedAt": "2026-08-19T12:57:10.094Z",
-    "title": "Fita Dupla Face Extra Forte Transparente NanoGel Silicone Mágica Adesiva Cola na Parede Móvel…",
-    "description": "Fita Dupla Face Extra Forte Transparente NanoGel Silicone Mágica Adesiva Cola na Parede Móvel Porta sai por R$ 10,00 na Shopee. Ideal para quem procura achadinhos com bom custo-benefício. Confira a oferta antes que o preço mude.",
-    "hashtags": [
-      "#achadinhos",
-      "#promocao",
-      "#shopee",
-      "#ofertadodia",
-      "#economia"
-    ],
-    "pinterestDescription": "#publi #ad Fita Dupla Face Extra Forte Transparente NanoGel Silicone Mágica Adesiva Cola na Parede Móvel Porta sai por R$ 10,00 na Shopee. Ideal para quem procura achadinhos com bom custo-benefício. Confira a oferta antes que o preço mude.\n\n#achadinhos #promocao #shopee #ofertadodia #economia",
-    "imageUrl": "https://bot-pinterest.vercel.app/pins/17-fita-dupla-face-extra-forte-transparente.jpg",
-    "link": "https://s.shopee.com.br/AUt8hWkRcI",
-    "price": 10,
-    "originalPrice": null,
-    "discount": 0,
-    "commissionRate": 6.5,
     "category": null
   }
 ]
