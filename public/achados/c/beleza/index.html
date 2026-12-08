@@ -23,9 +23,9 @@
 </head>
 <body class="page-category">
   <a class="skip" href="#conteudo">Pular para os produtos</a>
-  <p class="disclosure t-label">Links de afiliado: se você comprar, a gente ganha uma comissão. O preço é o mesmo pra você.</p>
+  <p class="disclosure">Links de afiliado: se você comprar, a gente ganha uma comissão. O preço é o mesmo pra você.</p>
   <header class="site-header shell">
-    <a class="wordmark" href="/achados/" aria-label="Achados BR, página inicial">Achados<em>BR</em></a>
+    <a class="wordmark" href="/achados/" aria-label="Achados BR, página inicial">Achados <span>BR</span></a>
     <nav class="site-nav" aria-label="Principal">
       <a href="/achados/#catalogo">Achados</a>
       <a href="https://www.pinterest.com/achadosdobr/" rel="noopener" target="_blank">Pinterest</a>
@@ -33,26 +33,23 @@
   </header>
   <main id="conteudo">
 
-  <section class="cat-hero shell block">
-    <nav class="crumbs t-label" aria-label="Você está em"><a href="/achados/">Início</a> / <span>Beleza e cuidado</span></nav>
-    <h1 class="t-h1" data-reveal>Beleza e cuidado</h1>
-    <p class="t-lead narrow">Cabelo, pele e higiene com nota alta.</p>
+  <section class="hero hero--cat shell">
+    <nav class="crumbs" aria-label="Você está em"><a href="/achados/">Início</a><span aria-hidden="true">/</span><span aria-current="page">Beleza e cuidado</span></nav>
+    <h1 class="hero__title">Beleza e cuidado</h1>
+    <p class="hero__lead">Cabelo, pele e higiene com nota alta.</p>
   </section>
-  <section class="catalog section" id="catalogo" aria-labelledby="catalogo-titulo">
-    <div class="shell">
-      <div class="block block--row">
-        <div class="block">
-          <span class="t-label">( 6 achados )</span>
-          <h2 class="t-h2" id="catalogo-titulo" data-reveal>Os achados<br>daqui</h2>
-        </div>
-      </div>
-    </div>
-    <div class="toolbar">
-      <div class="shell toolbar__inner">
-        <nav class="chips" aria-label="Categorias"><a class="chip" href="/achados/#catalogo">Todos <span>42</span></a><a class="chip" href="/achados/c/organizacao/#catalogo">Organização <span>9</span></a><a class="chip" href="/achados/c/cozinha/#catalogo">Cozinha <span>12</span></a><a class="chip" href="/achados/c/limpeza/#catalogo">Cama, banho e limpeza <span>9</span></a><a class="chip is-active" href="/achados/c/beleza/#catalogo" aria-current="page">Beleza e cuidado <span>6</span></a><a class="chip" href="/achados/c/decoracao/#catalogo">Decoração <span>4</span></a><a class="chip" href="/achados/c/outros/#catalogo">Outros achados <span>2</span></a></nav>
+  <section class="catalog" id="catalogo" aria-label="Produtos">
+    <div class="toolbar shell">
+      <nav class="chips" aria-label="Categorias"><a class="chip" href="/achados/#catalogo">Todos <span>42</span></a><a class="chip" href="/achados/c/organizacao/#catalogo">Organização <span>9</span></a><a class="chip" href="/achados/c/cozinha/#catalogo">Cozinha <span>12</span></a><a class="chip" href="/achados/c/limpeza/#catalogo">Cama e limpeza <span>9</span></a><a class="chip is-active" href="/achados/c/beleza/#catalogo" aria-current="page">Beleza e cuidado <span>6</span></a><a class="chip" href="/achados/c/decoracao/#catalogo">Decoração <span>4</span></a><a class="chip" href="/achados/c/outros/#catalogo">Outros <span>2</span></a></nav>
+      <div class="toolbar__tools">
+        <label class="search">
+          <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/></svg>
+          <span class="sr">Buscar nos achados</span>
+          <input type="search" data-search placeholder="Buscar achado" autocomplete="off" enterkeyhint="search">
+        </label>
         <label class="sort">
-          <span class="t-label">Ordenar</span>
-          <select data-sort aria-label="Ordenar produtos">
+          <span class="sr">Ordenar por</span>
+          <select data-sort>
             <option value="popular">Em alta</option>
             <option value="new">Novidades</option>
             <option value="price">Menor preço</option>
@@ -60,93 +57,91 @@
         </label>
       </div>
     </div>
+    <p class="shell results" data-results aria-live="polite">6 achados</p>
     <div class="shell">
       <div class="grid" data-grid>
-        <article class="card" data-cat="beleza" data-price="2.19" data-sold="200000" data-added="1787234515798" style="--i:0">
+        <article class="card" data-cat="beleza" data-price="2.19" data-sold="200000" data-added="1787234515798" data-q="40-120 pcs hidrocoloide acne remendos rosto espinha adesivos para zits tratamento de ponto cuidados com a pele essencial beleza e cuidado">
       <a class="card__media" href="/achados/p/20-40-120-pcs-hidrocoloide-acne-remendos-rosto/" tabindex="-1" aria-hidden="true">
-        <img src="https://down-br.img.susercontent.com/file/sg-11134301-7ra0q-mbm8filfh8pi28" alt="" width="600" height="600" loading="eager" decoding="async" referrerpolicy="no-referrer" data-fallback="https://bot-pinterest.vercel.app/pins/20-40-120-pcs-hidrocoloide-acne-remendos-ro.jpg">
+        <img src="/achados/img/20.webp" alt="" width="720" height="720" loading="eager" decoding="async" referrerpolicy="no-referrer" data-fallback="https://down-br.img.susercontent.com/file/sg-11134301-7ra0q-mbm8filfh8pi28">
+        <p class="tag tag--card"><span class="tag__price"><span class="cur">R$</span>2<span class="cents">,19</span></span></p>
       </a>
       <div class="card__body">
-        <span class="t-label card__cat">Beleza e cuidado</span>
         <h3 class="card__title"><a href="/achados/p/20-40-120-pcs-hidrocoloide-acne-remendos-rosto/">40-120 Pçs Hidrocolóide Acne Remendos Rosto Espinha Adesivos Para Zits Tratamento De Ponto Cuidados Com A Pele Essencial</a></h3>
-        <p class="card__meta">200 mil vendidos</p>
-        <p class="price price--card"><span class="price__now">R$ 2,19</span></p>
-        <a class="btn btn--soft" href="https://s.shopee.com.br/5ArcLYdiLF" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <span class="btn__arrow" aria-hidden="true">↗</span></a>
+        <p class="meta"><span>200 mil vendidos</span></p>
+        <p class="sr">Preço: R$ 2,19</p>
+        <a class="btn btn--soft" href="https://s.shopee.com.br/5ArcLYdiLF" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
     </article>
-        <article class="card" data-cat="beleza" data-price="12.29" data-sold="100000" data-added="1786666858933" style="--i:1">
+        <article class="card" data-cat="beleza" data-price="12.29" data-sold="100000" data-added="1786666858933" data-q="recarga de queratina meu liso restauracao intensa 80g beleza e cuidado">
       <a class="card__media" href="/achados/p/9-recarga-de-queratina-meu-liso-restauracao-intensa/" tabindex="-1" aria-hidden="true">
-        <img src="https://down-br.img.susercontent.com/file/sg-11134201-82596-mfuewxf4jg26af" alt="" width="600" height="600" loading="eager" decoding="async" referrerpolicy="no-referrer" data-fallback="https://bot-pinterest.vercel.app/pins/9-recarga-de-queratina-meu-liso-restauraca.jpg">
+        <img src="/achados/img/9.webp" alt="" width="720" height="720" loading="eager" decoding="async" referrerpolicy="no-referrer" data-fallback="https://down-br.img.susercontent.com/file/sg-11134201-82596-mfuewxf4jg26af">
+        <p class="tag tag--card"><span class="tag__price"><span class="cur">R$</span>12<span class="cents">,29</span></span></p>
       </a>
       <div class="card__body">
-        <span class="t-label card__cat">Beleza e cuidado</span>
         <h3 class="card__title"><a href="/achados/p/9-recarga-de-queratina-meu-liso-restauracao-intensa/">Recarga de Queratina Meu Liso Restauração Intensa 80g</a></h3>
-        <p class="card__meta">100 mil vendidos</p>
-        <p class="price price--card"><span class="price__now">R$ 12,29</span></p>
-        <a class="btn btn--soft" href="https://s.shopee.com.br/6fgQ8WFguZ" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <span class="btn__arrow" aria-hidden="true">↗</span></a>
+        <p class="meta"><span>100 mil vendidos</span></p>
+        <p class="sr">Preço: R$ 12,29</p>
+        <a class="btn btn--soft" href="https://s.shopee.com.br/6fgQ8WFguZ" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
     </article>
-        <article class="card" data-cat="beleza" data-price="49" data-sold="100000" data-added="1786666858932" style="--i:2">
+        <article class="card" data-cat="beleza" data-price="49" data-sold="100000" data-added="1786666858932" data-q="kit completo maca power karseell mascara 500 g + condicionador 1l + shampoo 1l + oleo p 50ml beleza e cuidado">
       <a class="card__media" href="/achados/p/2-kit-completo-maca-power-karseell-mascara-500/" tabindex="-1" aria-hidden="true">
-        <img src="https://down-br.img.susercontent.com/file/br-11134207-820m2-mnb7dwwwfnd006" alt="" width="600" height="600" loading="eager" decoding="async" referrerpolicy="no-referrer" data-fallback="https://bot-pinterest.vercel.app/pins/2-kit-completo-maca-power-karseell-mascara.jpg">
+        <img src="/achados/img/2.webp" alt="" width="720" height="720" loading="eager" decoding="async" referrerpolicy="no-referrer" data-fallback="https://down-br.img.susercontent.com/file/br-11134207-820m2-mnb7dwwwfnd006">
+        <p class="tag tag--card"><span class="tag__price"><span class="cur">R$</span>49<span class="cents">,00</span></span></p>
       </a>
       <div class="card__body">
-        <span class="t-label card__cat">Beleza e cuidado</span>
         <h3 class="card__title"><a href="/achados/p/2-kit-completo-maca-power-karseell-mascara-500/">Kit Completo Maca Power karseell Máscara 500 g + condicionador 1L + Shampoo 1L + Óleo P 50ml</a></h3>
-        <p class="card__meta">100 mil vendidos</p>
-        <p class="price price--card"><span class="price__now">R$ 49,00</span></p>
-        <a class="btn btn--soft" href="https://s.shopee.com.br/AAGIIuliIC" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <span class="btn__arrow" aria-hidden="true">↗</span></a>
+        <p class="meta"><span>100 mil vendidos</span></p>
+        <p class="sr">Preço: R$ 49,00</p>
+        <a class="btn btn--soft" href="https://s.shopee.com.br/AAGIIuliIC" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
     </article>
-        <article class="card" data-cat="beleza" data-price="24.9" data-sold="100000" data-added="1786666858932" style="--i:3">
+        <article class="card" data-cat="beleza" data-price="24.9" data-sold="100000" data-added="1786666858932" data-q="creatina suplemento monohidratada em po 100% pura importada - soldiers nutrition beleza e cuidado">
       <a class="card__media" href="/achados/p/4-creatina-suplemento-monohidratada-em-po-100-pura/" tabindex="-1" aria-hidden="true">
-        <img src="https://down-br.img.susercontent.com/file/br-11134207-820lo-mrpvdqgv3cau8f" alt="" width="600" height="600" loading="eager" decoding="async" referrerpolicy="no-referrer" data-fallback="https://bot-pinterest.vercel.app/pins/4-creatina-suplemento-monohidratada-em-po-.jpg">
+        <img src="/achados/img/4.webp" alt="" width="720" height="720" loading="eager" decoding="async" referrerpolicy="no-referrer" data-fallback="https://down-br.img.susercontent.com/file/br-11134207-820lo-mrpvdqgv3cau8f">
+        <p class="tag tag--card"><span class="tag__price"><span class="cur">R$</span>24<span class="cents">,90</span></span></p>
       </a>
       <div class="card__body">
-        <span class="t-label card__cat">Beleza e cuidado</span>
         <h3 class="card__title"><a href="/achados/p/4-creatina-suplemento-monohidratada-em-po-100-pura/">Creatina Suplemento Monohidratada em Pó 100% Pura Importada - Soldiers Nutrition</a></h3>
-        <p class="card__meta">100 mil vendidos</p>
-        <p class="price price--card"><span class="price__now">R$ 24,90</span></p>
-        <a class="btn btn--soft" href="https://s.shopee.com.br/50YC9FeLgC" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <span class="btn__arrow" aria-hidden="true">↗</span></a>
+        <p class="meta"><span>100 mil vendidos</span></p>
+        <p class="sr">Preço: R$ 24,90</p>
+        <a class="btn btn--soft" href="https://s.shopee.com.br/50YC9FeLgC" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
     </article>
-        <article class="card" data-cat="beleza" data-price="69.9" data-sold="70000" data-added="1786666858931" style="--i:4">
+        <article class="card" data-cat="beleza" data-price="69.9" data-sold="70000" data-added="1786666858931" data-q="creme depilatorio corporal depilsam karite 200g beleza e cuidado">
       <a class="card__media" href="/achados/p/1-creme-depilatorio-corporal-depilsam-karite-200g/" tabindex="-1" aria-hidden="true">
-        <img src="https://down-br.img.susercontent.com/file/br-11134207-81z1k-mgnvanptunlw9e" alt="" width="600" height="600" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="https://bot-pinterest.vercel.app/pins/1-creme-depilatorio-corporal-depilsam-kari.jpg">
+        <img src="/achados/img/1.webp" alt="" width="720" height="720" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="https://down-br.img.susercontent.com/file/br-11134207-81z1k-mgnvanptunlw9e">
+        <p class="tag tag--card"><span class="tag__price"><span class="cur">R$</span>69<span class="cents">,90</span></span></p>
       </a>
       <div class="card__body">
-        <span class="t-label card__cat">Beleza e cuidado</span>
         <h3 class="card__title"><a href="/achados/p/1-creme-depilatorio-corporal-depilsam-karite-200g/">Creme Depilatório Corporal Depilsam Karité 200G</a></h3>
-        <p class="card__meta">70 mil vendidos</p>
-        <p class="price price--card"><span class="price__now">R$ 69,90</span></p>
-        <a class="btn btn--soft" href="https://s.shopee.com.br/9zws6bmLdB" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <span class="btn__arrow" aria-hidden="true">↗</span></a>
+        <p class="meta"><span>70 mil vendidos</span></p>
+        <p class="sr">Preço: R$ 69,90</p>
+        <a class="btn btn--soft" href="https://s.shopee.com.br/9zws6bmLdB" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
     </article>
-        <article class="card" data-cat="beleza" data-price="12.99" data-sold="40000" data-added="1786922008317" style="--i:5">
+        <article class="card" data-cat="beleza" data-price="12.99" data-sold="40000" data-added="1786922008317" data-q="escova de dentes recarregavel eletrica portatil ultrassonica com cabecas substituiveis beleza e cuidado">
       <a class="card__media" href="/achados/p/11-escova-de-dentes-recarregavel-eletrica-portatil-ultrassonica/" tabindex="-1" aria-hidden="true">
-        <img src="https://down-br.img.susercontent.com/file/br-11134207-820lr-mmkh0yr7sd1j42" alt="" width="600" height="600" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="https://bot-pinterest.vercel.app/pins/11-escova-de-dentes-recarregavel-eletrica-p.jpg">
+        <img src="/achados/img/11.webp" alt="" width="720" height="720" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="https://down-br.img.susercontent.com/file/br-11134207-820lr-mmkh0yr7sd1j42">
+        <p class="tag tag--card"><span class="tag__price"><span class="cur">R$</span>12<span class="cents">,99</span></span></p>
       </a>
       <div class="card__body">
-        <span class="t-label card__cat">Beleza e cuidado</span>
         <h3 class="card__title"><a href="/achados/p/11-escova-de-dentes-recarregavel-eletrica-portatil-ultrassonica/">Escova de Dentes Recarregável Elétrica Portátil Ultrassônica com Cabeças Substituíveis</a></h3>
-        <p class="card__meta">40 mil vendidos</p>
-        <p class="price price--card"><span class="price__now">R$ 12,99</span></p>
-        <a class="btn btn--soft" href="https://s.shopee.com.br/7psNWfBFXo" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <span class="btn__arrow" aria-hidden="true">↗</span></a>
+        <p class="meta"><span>40 mil vendidos</span></p>
+        <p class="sr">Preço: R$ 12,99</p>
+        <a class="btn btn--soft" href="https://s.shopee.com.br/7psNWfBFXo" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
     </article>
       </div>
-    </div>
-  </section>
-  <section class="section how" id="como-funciona" aria-labelledby="como-titulo">
-    <div class="shell how__grid">
-      <div class="block">
-        <span class="t-label">( Transparência )</span>
-        <h2 class="t-h2" id="como-titulo" data-reveal>Como a<br>gente ganha</h2>
+      <div class="empty" data-empty hidden>
+        <p class="empty__title">Nada com esse nome por aqui.</p>
+        <p>Tente outra palavra ou veja todos os achados.</p>
+        <button class="btn btn--line" type="button" data-clear><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg> Limpar busca</button>
       </div>
-      <div class="how__text" data-reveal>
-        <p class="t-lead">Os links daqui são de afiliado. Quando você compra na Shopee depois de clicar, a loja paga uma comissão pra gente. Você paga o mesmo preço.</p>
-        <p>O preço de cada produto é consultado no dia em que ele entra no site. Promoção acaba e estoque muda, então confira o valor final na Shopee antes de fechar a compra.</p>
-        <p>Entram aqui produtos com avaliação alta e preço baixo, na maior parte para casa e cozinha. A compra, a entrega e a garantia são todas com a Shopee e com a loja vendedora.</p>
+      <div class="catalog-end">
+        <p class="catalog-end__title">Você viu tudo desta prateleira.</p>
+        <p>Entra produto novo todo dia de manhã. No Pinterest você vê primeiro.</p>
+        <a class="btn btn--line" href="https://www.pinterest.com/achadosdobr/" rel="noopener" target="_blank"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21v-6m0 0c3.3 0 6-2.4 6-5.5S15.3 3.5 12 3.5 6 6 6 9.5 8.7 15 12 15Z"/></svg> Seguir no Pinterest</a>
       </div>
     </div>
   </section>
@@ -154,19 +149,13 @@
   </main>
   <footer class="site-footer">
     <div class="shell footer-grid">
-      <p class="footer-mark" aria-hidden="true">Achados<em>BR</em></p>
-      <div class="footer-cols">
-        <div>
-          <span class="t-label">( Siga )</span>
-          <a href="https://www.pinterest.com/achadosdobr/" rel="noopener" target="_blank">Pinterest</a>
-        </div>
-        <div>
-          <span class="t-label">( Sobre )</span>
-          <a href="/achados/#como-funciona">Como a gente ganha</a>
-          <a href="/achados/privacidade/">Privacidade</a>
-        </div>
-      </div>
-      <p class="footer-note t-label">© 2026 Achados BR · Preços e estoque podem mudar na Shopee</p>
+      <p class="footer-mark" aria-hidden="true">Achados</p>
+      <nav class="footer-links" aria-label="Rodapé">
+        <a href="https://www.pinterest.com/achadosdobr/" rel="noopener" target="_blank">Pinterest</a>
+        <a href="/achados/#como-funciona">Como a gente ganha</a>
+        <a href="/achados/privacidade/">Privacidade</a>
+      </nav>
+      <p class="footer-note">© 2026 Achados BR. Preços e estoque podem mudar na Shopee.</p>
     </div>
   </footer>
 </body>

@@ -23,9 +23,9 @@
 </head>
 <body class="page-category">
   <a class="skip" href="#conteudo">Pular para os produtos</a>
-  <p class="disclosure t-label">Links de afiliado: se você comprar, a gente ganha uma comissão. O preço é o mesmo pra você.</p>
+  <p class="disclosure">Links de afiliado: se você comprar, a gente ganha uma comissão. O preço é o mesmo pra você.</p>
   <header class="site-header shell">
-    <a class="wordmark" href="/achados/" aria-label="Achados BR, página inicial">Achados<em>BR</em></a>
+    <a class="wordmark" href="/achados/" aria-label="Achados BR, página inicial">Achados <span>BR</span></a>
     <nav class="site-nav" aria-label="Principal">
       <a href="/achados/#catalogo">Achados</a>
       <a href="https://www.pinterest.com/achadosdobr/" rel="noopener" target="_blank">Pinterest</a>
@@ -33,26 +33,23 @@
   </header>
   <main id="conteudo">
 
-  <section class="cat-hero shell block">
-    <nav class="crumbs t-label" aria-label="Você está em"><a href="/achados/">Início</a> / <span>Organização</span></nav>
-    <h1 class="t-h1" data-reveal>Organização</h1>
-    <p class="t-lead narrow">Armários, nichos e tudo que põe a casa em ordem.</p>
+  <section class="hero hero--cat shell">
+    <nav class="crumbs" aria-label="Você está em"><a href="/achados/">Início</a><span aria-hidden="true">/</span><span aria-current="page">Organização</span></nav>
+    <h1 class="hero__title">Organização</h1>
+    <p class="hero__lead">Armários, nichos e tudo que põe a casa em ordem.</p>
   </section>
-  <section class="catalog section" id="catalogo" aria-labelledby="catalogo-titulo">
-    <div class="shell">
-      <div class="block block--row">
-        <div class="block">
-          <span class="t-label">( 9 achados )</span>
-          <h2 class="t-h2" id="catalogo-titulo" data-reveal>Os achados<br>daqui</h2>
-        </div>
-      </div>
-    </div>
-    <div class="toolbar">
-      <div class="shell toolbar__inner">
-        <nav class="chips" aria-label="Categorias"><a class="chip" href="/achados/#catalogo">Todos <span>42</span></a><a class="chip is-active" href="/achados/c/organizacao/#catalogo" aria-current="page">Organização <span>9</span></a><a class="chip" href="/achados/c/cozinha/#catalogo">Cozinha <span>12</span></a><a class="chip" href="/achados/c/limpeza/#catalogo">Cama, banho e limpeza <span>9</span></a><a class="chip" href="/achados/c/beleza/#catalogo">Beleza e cuidado <span>6</span></a><a class="chip" href="/achados/c/decoracao/#catalogo">Decoração <span>4</span></a><a class="chip" href="/achados/c/outros/#catalogo">Outros achados <span>2</span></a></nav>
+  <section class="catalog" id="catalogo" aria-label="Produtos">
+    <div class="toolbar shell">
+      <nav class="chips" aria-label="Categorias"><a class="chip" href="/achados/#catalogo">Todos <span>42</span></a><a class="chip is-active" href="/achados/c/organizacao/#catalogo" aria-current="page">Organização <span>9</span></a><a class="chip" href="/achados/c/cozinha/#catalogo">Cozinha <span>12</span></a><a class="chip" href="/achados/c/limpeza/#catalogo">Cama e limpeza <span>9</span></a><a class="chip" href="/achados/c/beleza/#catalogo">Beleza e cuidado <span>6</span></a><a class="chip" href="/achados/c/decoracao/#catalogo">Decoração <span>4</span></a><a class="chip" href="/achados/c/outros/#catalogo">Outros <span>2</span></a></nav>
+      <div class="toolbar__tools">
+        <label class="search">
+          <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/></svg>
+          <span class="sr">Buscar nos achados</span>
+          <input type="search" data-search placeholder="Buscar achado" autocomplete="off" enterkeyhint="search">
+        </label>
         <label class="sort">
-          <span class="t-label">Ordenar</span>
-          <select data-sort aria-label="Ordenar produtos">
+          <span class="sr">Ordenar por</span>
+          <select data-sort>
             <option value="popular">Em alta</option>
             <option value="new">Novidades</option>
             <option value="price">Menor preço</option>
@@ -60,129 +57,127 @@
         </label>
       </div>
     </div>
+    <p class="shell results" data-results aria-live="polite">9 achados</p>
     <div class="shell">
       <div class="grid" data-grid>
-        <article class="card" data-cat="organizacao" data-price="189.99" data-sold="1203" data-added="1796666780853" style="--i:0">
+        <article class="card" data-cat="organizacao" data-price="189.99" data-sold="1203" data-added="1796666780853" data-q="livreiro gold organizador escritorio para sala branco - e&amp;a organizacao">
       <a class="card__media" href="/achados/p/30-livreiro-gold-organizador-escritorio-para-sala-branco/" tabindex="-1" aria-hidden="true">
-        <img src="https://cf.shopee.com.br/file/br-11134207-7r98o-m72nujt223if27" alt="" width="600" height="600" loading="eager" decoding="async" referrerpolicy="no-referrer" data-fallback="https://bot-pinterest.vercel.app/pins/30-livreiro-gold-organizador-escritorio-par.jpg">
+        <img src="/achados/img/30.webp" alt="" width="720" height="720" loading="eager" decoding="async" referrerpolicy="no-referrer" data-fallback="https://cf.shopee.com.br/file/br-11134207-7r98o-m72nujt223if27">
+        <p class="tag tag--card"><span class="tag__price"><span class="cur">R$</span>189<span class="cents">,99</span></span></p>
       </a>
       <div class="card__body">
-        <span class="t-label card__cat">Organização</span>
         <h3 class="card__title"><a href="/achados/p/30-livreiro-gold-organizador-escritorio-para-sala-branco/">Livreiro Gold Organizador Escritório Para Sala Branco - E&amp;A</a></h3>
-        <p class="card__meta"><span class="rating"><span aria-hidden="true">★</span> 4,7<span class="sr"> de 5</span></span><span aria-hidden="true"> · </span>1,2 mil vendidos</p>
-        <p class="price price--card"><span class="price__now">R$ 189,99</span></p>
-        <a class="btn btn--soft" href="https://s.shopee.com.br/60Tl5Yk19D" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <span class="btn__arrow" aria-hidden="true">↗</span></a>
+        <p class="meta"><span class="rating"><svg class="ico ico--star" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor" stroke="none"/></svg>4,7<span class="sr"> de 5</span></span><span>1,2 mil vendidos</span></p>
+        <p class="sr">Preço: R$ 189,99</p>
+        <a class="btn btn--soft" href="https://s.shopee.com.br/60Tl5Yk19D" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
     </article>
-        <article class="card" data-cat="organizacao" data-price="279.57" data-sold="989" data-added="1796666780853" style="--i:1">
+        <article class="card" data-cat="organizacao" data-price="279.57" data-sold="989" data-added="1796666780853" data-q="armario cozinha balcao 2 portas 3 gavetas organizador multiuso larzen moveis organizacao">
       <a class="card__media" href="/achados/p/29-armario-cozinha-balcao-2-portas-3-gavetas/" tabindex="-1" aria-hidden="true">
-        <img src="https://cf.shopee.com.br/file/br-11134207-81z1k-mht13mcbmviaa4" alt="" width="600" height="600" loading="eager" decoding="async" referrerpolicy="no-referrer" data-fallback="https://bot-pinterest.vercel.app/pins/29-armario-cozinha-balcao-2-portas-3-gaveta.jpg">
+        <img src="/achados/img/29.webp" alt="" width="720" height="720" loading="eager" decoding="async" referrerpolicy="no-referrer" data-fallback="https://cf.shopee.com.br/file/br-11134207-81z1k-mht13mcbmviaa4">
+        <p class="tag tag--card"><span class="tag__price"><span class="cur">R$</span>279<span class="cents">,57</span></span></p>
       </a>
       <div class="card__body">
-        <span class="t-label card__cat">Organização</span>
         <h3 class="card__title"><a href="/achados/p/29-armario-cozinha-balcao-2-portas-3-gavetas/">Armário Cozinha Balcão 2 Portas 3 Gavetas Organizador Multiuso Larzen Móveis</a></h3>
-        <p class="card__meta"><span class="rating"><span aria-hidden="true">★</span> 4,7<span class="sr"> de 5</span></span><span aria-hidden="true"> · </span>989 vendidos</p>
-        <p class="price price--card"><span class="price__now">R$ 279,57</span></p>
-        <a class="btn btn--soft" href="https://s.shopee.com.br/AUwARpBll9" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <span class="btn__arrow" aria-hidden="true">↗</span></a>
+        <p class="meta"><span class="rating"><svg class="ico ico--star" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor" stroke="none"/></svg>4,7<span class="sr"> de 5</span></span><span>989 vendidos</span></p>
+        <p class="sr">Preço: R$ 279,57</p>
+        <a class="btn btn--soft" href="https://s.shopee.com.br/AUwARpBll9" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
     </article>
-        <article class="card" data-cat="organizacao" data-price="357.79" data-sold="821" data-added="1796666780853" style="--i:2">
+        <article class="card" data-cat="organizacao" data-price="357.79" data-sold="821" data-added="1796666780853" data-q="armario de cozinha kit compacto 180cm 4 portas 1 gaveta organizadora moderno - blue moby organizacao">
       <a class="card__media" href="/achados/p/27-armario-de-cozinha-kit-compacto-180cm-4/" tabindex="-1" aria-hidden="true">
-        <img src="https://cf.shopee.com.br/file/br-11134207-820lt-ms06flajopvr11" alt="" width="600" height="600" loading="eager" decoding="async" referrerpolicy="no-referrer" data-fallback="https://bot-pinterest.vercel.app/pins/27-armario-de-cozinha-kit-compacto-180cm-4-.jpg">
+        <img src="/achados/img/27.webp" alt="" width="720" height="720" loading="eager" decoding="async" referrerpolicy="no-referrer" data-fallback="https://cf.shopee.com.br/file/br-11134207-820lt-ms06flajopvr11">
+        <p class="tag tag--card"><span class="tag__price"><span class="cur">R$</span>357<span class="cents">,79</span></span></p>
       </a>
       <div class="card__body">
-        <span class="t-label card__cat">Organização</span>
         <h3 class="card__title"><a href="/achados/p/27-armario-de-cozinha-kit-compacto-180cm-4/">Armário de Cozinha Kit Compacto 180cm 4 Portas 1 Gaveta Organizadora Moderno - Blue Moby</a></h3>
-        <p class="card__meta"><span class="rating"><span aria-hidden="true">★</span> 4,8<span class="sr"> de 5</span></span><span aria-hidden="true"> · </span>821 vendidos</p>
-        <p class="price price--card"><span class="price__now">R$ 357,79</span></p>
-        <a class="btn btn--soft" href="https://s.shopee.com.br/BVy8q6DzW" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <span class="btn__arrow" aria-hidden="true">↗</span></a>
+        <p class="meta"><span class="rating"><svg class="ico ico--star" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor" stroke="none"/></svg>4,8<span class="sr"> de 5</span></span><span>821 vendidos</span></p>
+        <p class="sr">Preço: R$ 357,79</p>
+        <a class="btn btn--soft" href="https://s.shopee.com.br/BVy8q6DzW" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
     </article>
-        <article class="card" data-cat="organizacao" data-price="126.99" data-sold="774" data-added="1796667345529" style="--i:3">
+        <article class="card" data-cat="organizacao" data-price="126.99" data-sold="774" data-added="1796667345529" data-q="espelheira armario organizador para banheiro com prateleira nicho madri organizacao">
       <a class="card__media" href="/achados/p/35-espelheira-armario-organizador-para-banheiro-com-prateleira/" tabindex="-1" aria-hidden="true">
-        <img src="https://cf.shopee.com.br/file/br-11134207-7r98o-mae2y2tsqzkf95" alt="" width="600" height="600" loading="eager" decoding="async" referrerpolicy="no-referrer" data-fallback="https://bot-pinterest.vercel.app/pins/35-queima-de-estoque-promocao-espelheira-ar.jpg">
+        <img src="/achados/img/35.webp" alt="" width="720" height="720" loading="eager" decoding="async" referrerpolicy="no-referrer" data-fallback="https://cf.shopee.com.br/file/br-11134207-7r98o-mae2y2tsqzkf95">
+        <p class="tag tag--card"><span class="tag__price"><span class="cur">R$</span>126<span class="cents">,99</span></span></p>
       </a>
       <div class="card__body">
-        <span class="t-label card__cat">Organização</span>
         <h3 class="card__title"><a href="/achados/p/35-espelheira-armario-organizador-para-banheiro-com-prateleira/">Espelheira Armario Organizador Para Banheiro Com Prateleira Nicho MADRI</a></h3>
-        <p class="card__meta"><span class="rating"><span aria-hidden="true">★</span> 4,8<span class="sr"> de 5</span></span><span aria-hidden="true"> · </span>774 vendidos</p>
-        <p class="price price--card"><span class="price__now">R$ 126,99</span></p>
-        <a class="btn btn--soft" href="https://s.shopee.com.br/9KkD3gXKNv" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <span class="btn__arrow" aria-hidden="true">↗</span></a>
+        <p class="meta"><span class="rating"><svg class="ico ico--star" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor" stroke="none"/></svg>4,8<span class="sr"> de 5</span></span><span>774 vendidos</span></p>
+        <p class="sr">Preço: R$ 126,99</p>
+        <a class="btn btn--soft" href="https://s.shopee.com.br/9KkD3gXKNv" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
     </article>
-        <article class="card" data-cat="organizacao" data-price="338.34" data-sold="660" data-added="1796666780853" style="--i:4">
+        <article class="card" data-cat="organizacao" data-price="338.34" data-sold="660" data-added="1796666780853" data-q="armario paneleiro de cozinha completo com portas e gaveta organizador casa multiuso duda 172x90x35cm organizacao">
       <a class="card__media" href="/achados/p/28-armario-paneleiro-de-cozinha-completo-com-portas/" tabindex="-1" aria-hidden="true">
-        <img src="https://cf.shopee.com.br/file/br-11134207-81zuf-mky2t94gdgcifa" alt="" width="600" height="600" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="https://bot-pinterest.vercel.app/pins/28-armario-paneleiro-de-cozinha-completo-co.jpg">
+        <img src="/achados/img/28.webp" alt="" width="720" height="720" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="https://cf.shopee.com.br/file/br-11134207-81zuf-mky2t94gdgcifa">
+        <p class="tag tag--card"><span class="tag__price"><span class="cur">R$</span>338<span class="cents">,34</span></span></p>
       </a>
       <div class="card__body">
-        <span class="t-label card__cat">Organização</span>
         <h3 class="card__title"><a href="/achados/p/28-armario-paneleiro-de-cozinha-completo-com-portas/">Armário Paneleiro de Cozinha Completo Com Portas E Gaveta Organizador Casa Multiuso Duda 172x90x35cm</a></h3>
-        <p class="card__meta"><span class="rating"><span aria-hidden="true">★</span> 4,8<span class="sr"> de 5</span></span><span aria-hidden="true"> · </span>660 vendidos</p>
-        <p class="price price--card"><span class="price__now">R$ 338,34</span></p>
-        <a class="btn btn--soft" href="https://s.shopee.com.br/9AQmrNGqSl" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <span class="btn__arrow" aria-hidden="true">↗</span></a>
+        <p class="meta"><span class="rating"><svg class="ico ico--star" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor" stroke="none"/></svg>4,8<span class="sr"> de 5</span></span><span>660 vendidos</span></p>
+        <p class="sr">Preço: R$ 338,34</p>
+        <a class="btn btn--soft" href="https://s.shopee.com.br/9AQmrNGqSl" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
     </article>
-        <article class="card" data-cat="organizacao" data-price="102.6" data-sold="243" data-added="1796666780853" style="--i:5">
+        <article class="card" data-cat="organizacao" data-price="102.6" data-sold="243" data-added="1796666780853" data-q="porta tempero nicho prateleira organizador e papel toalha - 13 organizacao">
       <a class="card__media" href="/achados/p/26-porta-tempero-nicho-prateleira-organizador-e-papel/" tabindex="-1" aria-hidden="true">
-        <img src="https://cf.shopee.com.br/file/br-11134207-820lx-mnram0r3eigx6e" alt="" width="600" height="600" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="https://bot-pinterest.vercel.app/pins/26-porta-tempero-nicho-prateleira-organizad.jpg">
+        <img src="/achados/img/26.webp" alt="" width="720" height="720" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="https://cf.shopee.com.br/file/br-11134207-820lx-mnram0r3eigx6e">
+        <p class="tag tag--card"><span class="tag__price"><span class="cur">R$</span>102<span class="cents">,60</span></span></p>
       </a>
       <div class="card__body">
-        <span class="t-label card__cat">Organização</span>
         <h3 class="card__title"><a href="/achados/p/26-porta-tempero-nicho-prateleira-organizador-e-papel/">Porta tempero Nicho Prateleira Organizador e Papel toalha - 13</a></h3>
-        <p class="card__meta"><span class="rating"><span aria-hidden="true">★</span> 4,8<span class="sr"> de 5</span></span><span aria-hidden="true"> · </span>243 vendidos</p>
-        <p class="price price--card"><span class="price__now">R$ 102,60</span></p>
-        <a class="btn btn--soft" href="https://s.shopee.com.br/11558Oke3V" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <span class="btn__arrow" aria-hidden="true">↗</span></a>
+        <p class="meta"><span class="rating"><svg class="ico ico--star" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor" stroke="none"/></svg>4,8<span class="sr"> de 5</span></span><span>243 vendidos</span></p>
+        <p class="sr">Preço: R$ 102,60</p>
+        <a class="btn btn--soft" href="https://s.shopee.com.br/11558Oke3V" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
     </article>
-        <article class="card" data-cat="organizacao" data-price="12" data-sold="150" data-added="1795478028716" style="--i:6">
+        <article class="card" data-cat="organizacao" data-price="12" data-sold="150" data-added="1795478028716" data-q="aco inoxidavel suporte porta esponja para bucha de pia prateleira de cozinha - demima organizacao">
       <a class="card__media" href="/achados/p/23-aco-inoxidavel-suporte-porta-esponja-para-bucha/" tabindex="-1" aria-hidden="true">
-        <img src="https://cf.shopee.com.br/file/br-11134207-820lx-muwe84b1jshv4b" alt="" width="600" height="600" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="https://bot-pinterest.vercel.app/pins/23-aco-inoxidavel-suporte-porta-esponja-par.jpg">
+        <img src="/achados/img/23.webp" alt="" width="720" height="720" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="https://cf.shopee.com.br/file/br-11134207-820lx-muwe84b1jshv4b">
+        <p class="tag tag--card"><span class="tag__price"><span class="cur">R$</span>12<span class="cents">,00</span></span></p>
       </a>
       <div class="card__body">
-        <span class="t-label card__cat">Organização</span>
         <h3 class="card__title"><a href="/achados/p/23-aco-inoxidavel-suporte-porta-esponja-para-bucha/">Aço inoxidável Suporte Porta Esponja para bucha de Pia Prateleira de cozinha - Demima</a></h3>
-        <p class="card__meta"><span class="rating"><span aria-hidden="true">★</span> 4,9<span class="sr"> de 5</span></span><span aria-hidden="true"> · </span>150 vendidos</p>
-        <p class="price price--card"><span class="price__now">R$ 12,00</span></p>
-        <a class="btn btn--soft" href="https://s.shopee.com.br/5q9ywssB84" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <span class="btn__arrow" aria-hidden="true">↗</span></a>
+        <p class="meta"><span class="rating"><svg class="ico ico--star" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor" stroke="none"/></svg>4,9<span class="sr"> de 5</span></span><span>150 vendidos</span></p>
+        <p class="sr">Preço: R$ 12,00</p>
+        <a class="btn btn--soft" href="https://s.shopee.com.br/5q9ywssB84" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
     </article>
-        <article class="card" data-cat="organizacao" data-price="12.88" data-sold="135" data-added="1795640789255" style="--i:7">
+        <article class="card" data-cat="organizacao" data-price="12.88" data-sold="135" data-added="1795640789255" data-q="suporte organizador porta copos descartaveis para cafe agua cozinha escritorio cantinho do cafe organizacao">
       <a class="card__media" href="/achados/p/24-suporte-organizador-porta-copos-descartaveis-para-cafe/" tabindex="-1" aria-hidden="true">
-        <img src="https://cf.shopee.com.br/file/br-11134207-820lw-mqceynwolr0j2e" alt="" width="600" height="600" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="https://bot-pinterest.vercel.app/pins/24-suporte-organizador-porta-copos-descarta.jpg">
+        <img src="/achados/img/24.webp" alt="" width="720" height="720" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="https://cf.shopee.com.br/file/br-11134207-820lw-mqceynwolr0j2e">
+        <p class="tag tag--card"><span class="tag__price"><span class="cur">R$</span>12<span class="cents">,88</span></span></p>
       </a>
       <div class="card__body">
-        <span class="t-label card__cat">Organização</span>
         <h3 class="card__title"><a href="/achados/p/24-suporte-organizador-porta-copos-descartaveis-para-cafe/">Suporte Organizador Porta Copos Descartáveis Para Café Água Cozinha Escritório Cantinho do café</a></h3>
-        <p class="card__meta"><span class="rating"><span aria-hidden="true">★</span> 4,9<span class="sr"> de 5</span></span><span aria-hidden="true"> · </span>135 vendidos</p>
-        <p class="price price--card"><span class="price__now">R$ 12,88</span></p>
-        <a class="btn btn--soft" href="https://s.shopee.com.br/30pqZywgIy" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <span class="btn__arrow" aria-hidden="true">↗</span></a>
+        <p class="meta"><span class="rating"><svg class="ico ico--star" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor" stroke="none"/></svg>4,9<span class="sr"> de 5</span></span><span>135 vendidos</span></p>
+        <p class="sr">Preço: R$ 12,88</p>
+        <a class="btn btn--soft" href="https://s.shopee.com.br/30pqZywgIy" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
     </article>
-        <article class="card" data-cat="organizacao" data-price="137.99" data-sold="130" data-added="1795478028716" style="--i:0">
+        <article class="card" data-cat="organizacao" data-price="137.99" data-sold="130" data-added="1795478028716" data-q="carrinho organizador de aco multiuso 3 prateleiras premium rodizio 360º cozinha sala banheiro livros decoracao moderna organizacao">
       <a class="card__media" href="/achados/p/21-carrinho-organizador-de-aco-multiuso-3-prateleiras/" tabindex="-1" aria-hidden="true">
-        <img src="https://cf.shopee.com.br/file/sg-11134201-7rffd-m9hn0dh7ck0pdf" alt="" width="600" height="600" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="https://bot-pinterest.vercel.app/pins/21-carrinho-organizador-de-aco-multiuso-3-p.jpg">
+        <img src="/achados/img/21.webp" alt="" width="720" height="720" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="https://cf.shopee.com.br/file/sg-11134201-7rffd-m9hn0dh7ck0pdf">
+        <p class="tag tag--card"><span class="tag__price"><span class="cur">R$</span>137<span class="cents">,99</span></span></p>
       </a>
       <div class="card__body">
-        <span class="t-label card__cat">Organização</span>
         <h3 class="card__title"><a href="/achados/p/21-carrinho-organizador-de-aco-multiuso-3-prateleiras/">Carrinho Organizador De Aço Multiuso 3 Prateleiras Premium Rodízio 360º Cozinha Sala Banheiro Livros Decoração Moderna</a></h3>
-        <p class="card__meta"><span class="rating"><span aria-hidden="true">★</span> 4,8<span class="sr"> de 5</span></span><span aria-hidden="true"> · </span>130 vendidos</p>
-        <p class="price price--card"><span class="price__now">R$ 137,99</span></p>
-        <a class="btn btn--soft" href="https://s.shopee.com.br/AKcOJ9b2zt" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <span class="btn__arrow" aria-hidden="true">↗</span></a>
+        <p class="meta"><span class="rating"><svg class="ico ico--star" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor" stroke="none"/></svg>4,8<span class="sr"> de 5</span></span><span>130 vendidos</span></p>
+        <p class="sr">Preço: R$ 137,99</p>
+        <a class="btn btn--soft" href="https://s.shopee.com.br/AKcOJ9b2zt" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
     </article>
       </div>
-    </div>
-  </section>
-  <section class="section how" id="como-funciona" aria-labelledby="como-titulo">
-    <div class="shell how__grid">
-      <div class="block">
-        <span class="t-label">( Transparência )</span>
-        <h2 class="t-h2" id="como-titulo" data-reveal>Como a<br>gente ganha</h2>
+      <div class="empty" data-empty hidden>
+        <p class="empty__title">Nada com esse nome por aqui.</p>
+        <p>Tente outra palavra ou veja todos os achados.</p>
+        <button class="btn btn--line" type="button" data-clear><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg> Limpar busca</button>
       </div>
-      <div class="how__text" data-reveal>
-        <p class="t-lead">Os links daqui são de afiliado. Quando você compra na Shopee depois de clicar, a loja paga uma comissão pra gente. Você paga o mesmo preço.</p>
-        <p>O preço de cada produto é consultado no dia em que ele entra no site. Promoção acaba e estoque muda, então confira o valor final na Shopee antes de fechar a compra.</p>
-        <p>Entram aqui produtos com avaliação alta e preço baixo, na maior parte para casa e cozinha. A compra, a entrega e a garantia são todas com a Shopee e com a loja vendedora.</p>
+      <div class="catalog-end">
+        <p class="catalog-end__title">Você viu tudo desta prateleira.</p>
+        <p>Entra produto novo todo dia de manhã. No Pinterest você vê primeiro.</p>
+        <a class="btn btn--line" href="https://www.pinterest.com/achadosdobr/" rel="noopener" target="_blank"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21v-6m0 0c3.3 0 6-2.4 6-5.5S15.3 3.5 12 3.5 6 6 6 9.5 8.7 15 12 15Z"/></svg> Seguir no Pinterest</a>
       </div>
     </div>
   </section>
@@ -190,19 +185,13 @@
   </main>
   <footer class="site-footer">
     <div class="shell footer-grid">
-      <p class="footer-mark" aria-hidden="true">Achados<em>BR</em></p>
-      <div class="footer-cols">
-        <div>
-          <span class="t-label">( Siga )</span>
-          <a href="https://www.pinterest.com/achadosdobr/" rel="noopener" target="_blank">Pinterest</a>
-        </div>
-        <div>
-          <span class="t-label">( Sobre )</span>
-          <a href="/achados/#como-funciona">Como a gente ganha</a>
-          <a href="/achados/privacidade/">Privacidade</a>
-        </div>
-      </div>
-      <p class="footer-note t-label">© 2026 Achados BR · Preços e estoque podem mudar na Shopee</p>
+      <p class="footer-mark" aria-hidden="true">Achados</p>
+      <nav class="footer-links" aria-label="Rodapé">
+        <a href="https://www.pinterest.com/achadosdobr/" rel="noopener" target="_blank">Pinterest</a>
+        <a href="/achados/#como-funciona">Como a gente ganha</a>
+        <a href="/achados/privacidade/">Privacidade</a>
+      </nav>
+      <p class="footer-note">© 2026 Achados BR. Preços e estoque podem mudar na Shopee.</p>
     </div>
   </footer>
 </body>
