@@ -59,6 +59,7 @@ npm run engine:test   # teste de fumaça das Fases 1-3 e 5 (sem rede)
 npm run engine:cron   # modo agendado (CRON_SCHEDULE), processo longo
 npm run engine:telegram        # valida token/canal e mostra prévia do post
 npm run engine:telegram -- --send  # envia um post de teste ao canal
+npm run engine:site   # gera a vitrine estática em public/achados/
 npm run engine:build  # compila para engine/dist
 npm run engine:start  # roda o build compilado
 
@@ -154,6 +155,44 @@ o botão converte melhor que link solto na legenda.
 
 Uma oferta vira `posted` após o Telegram; quando a Fase 4 entrar, os dois canais
 publicam antes da marcação.
+
+## 🛍️ Vitrine pública (`/achados/`)
+
+`publisher/site.ts` gera HTML estático em `public/achados/` a partir do banco: home,
+uma página por categoria (`c/<slug>/`), uma por produto (`p/<id>-<slug>/`), privacidade
+e `sitemap.xml`. Roda no workflow diário logo depois do feed (`npm run engine:site`).
+
+- Entra o que tem `feed_at` (mesmo critério do Pinterest). As páginas geradas são
+  apagadas e reescritas a cada execução; `assets/` (CSS, JS, fontes) é escrito à mão.
+- Categoria é deduzida do título (`CATEGORIES` em `site.ts`), no máximo seis grupos.
+- Coleções (`COLLECTIONS` em `site.ts`) cruzam as categorias: Natal (só de 1/11 a 25/12),
+  Presentes e faixas de preço (até R$20, R$50, R$100). Ocasião vem da coluna
+  `search_term`, a palavra de busca que trouxe o produto, ou do título. Coleção com
+  menos de 4 produtos, ou que repete a vitrine inteira, não ganha página.
+- As palavras de busca da fonte `api` ficam em `KEYWORDS` (`config/index.ts`), por tema:
+  casa, beleza, presente e natal (este só na época). `MINER_KEYWORDS` no ambiente
+  substitui tudo. O lote reveza entre palavras para nenhum tema tomar o lote inteiro.
+  Teto de preço padrão: R$300 (`AFFILIATE_MAX_PRICE`).
+- A página do produto usa o pin 2:3 como `og:image`; a foto na tela é a tratada
+  (`img/`), com a da Shopee e depois o pin como reserva se ela falhar.
+- Links de compra levam `rel="sponsored"`; a divulgação de afiliado aparece no topo
+  de toda página e o preço mostra a data em que foi consultado.
+- Fontes servidas do próprio site (Familjen Grotesk e Gochi Hand, licença OFL).
+- Fotos tratadas por `processor/photo.ts` (sharp): corta a borda branca, centraliza com
+  respiro em fundo branco e grava WebP 720px em `img/<id>.webp`. O cache só é refeito
+  para produto novo; foto de produto que saiu é apagada. Oferta cuja foto é banner de
+  promoção entra em `BANNER_PHOTOS` (`site.ts`) e fica fora da vitrine.
+- A descrição exibida passa por `stripFiller`, que tira as frases de enchimento do
+  template do copywriter ("Ideal para quem procura...", "Confira a oferta...").
+- Catálogo com índice de categorias fixo ao rolar, busca sem acento, ordenação, estado
+  vazio e fechamento da edição. Tudo funciona sem JS.
+- Visual definido com a skill Impeccable: `PRODUCT.md` (ficha do produto), `DESIGN.md`
+  (sistema visual) e `.impeccable/surfaces/` (contrato da direção). Mundo: catálogo de
+  revendedora com banca de feira. Fundo branco com filetes, azul #2547D0 e rosa
+  #FF8AA8 na capa, células em verde-limão, damasco, azul-céu e rosa, preço escrito à
+  mão em plaquinha kraft com tachinha, toldo azul e amarelo. Antes de mudar o visual,
+  leia esses três arquivos.
+- Sem cookies e sem análise de visitas, como diz a página de privacidade.
 
 ## ⚠️ Notas operacionais
 

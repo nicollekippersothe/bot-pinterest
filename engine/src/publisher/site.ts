@@ -1,0 +1,799 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { config, isChristmasSeason, KEYWORDS, PUBLIC_DIR } from '../config/index.js';
+import { getDb } from '../database/db.js';
+import type { OfferRow } from '../database/offers.js';
+import { OFFER_STATUS } from '../database/schema.js';
+import { treatProductPhoto } from '../processor/photo.js';
+import { logger } from '../utils/logger.js';
+
+/**
+ * Vitrine pública dos achados, gerada como HTML estático em `public/achados/`.
+ *
+ * Mesmo caminho do feed: o Vite copia `public/` para `dist/` e a Vercel serve.
+ * Nada roda no servidor, então a página abre rápido mesmo no 4G de quem chega
+ * pelo Pinterest ou pelo link da bio.
+ *
+ * O HTML é apagado e reescrito a cada execução. As fotos tratadas (`img/`)
+ * ficam em cache e só saem quando o produto sai. CSS, JS e fontes (`assets/`)
+ * são escritos à mão e não são tocados.
+ */
+
+export const SITE_PATH = '/achados';
+const SITE_DIR = path.join(PUBLIC_DIR, 'achados');
+const IMG_DIR = path.join(SITE_DIR, 'img');
+const BRAND = 'Achados BR';
+const PINTEREST_URL = 'https://www.pinterest.com/achadosdobr/';
+const DEFAULT_BASE = 'https://bot-pinterest.vercel.app';
+
+// ---------------------------------------------------------------------------
+// Categorias
+// ---------------------------------------------------------------------------
+
+interface Category {
+  slug: string;
+  name: string;
+  /** Frase curta usada no topo da página da categoria. */
+  blurb: string;
+  match: RegExp;
+}
+
+/**
+ * O banco não guarda categoria para a maior parte das ofertas, então ela é
+ * deduzida do título. A ordem importa: "Armário de cozinha" é móvel, não
+ * utensílio, por isso organização vem antes de cozinha.
+ *
+ * Seis grupos no máximo, mais o "Todos": sete opções visíveis (lei de Hick).
+ */
+const CATEGORIES: Category[] = [
+  {
+    slug: 'organizacao',
+    name: 'Organização',
+    blurb: 'Armários, nichos e tudo que põe a casa em ordem.',
+    match: /arm[aá]rio|livreiro|espelheira|carrinho organizador|nicho|prateleira|organizador/i,
+  },
+  {
+    slug: 'cozinha',
+    name: 'Cozinha',
+    blurb: 'Potes, panelas e utensílios para o dia a dia.',
+    match: /pote|marmita|panela|liquidificador|iogurte|batedor|mixer|tempero|esponja|cozinha|copos?/i,
+  },
+  {
+    slug: 'limpeza',
+    name: 'Cama e limpeza',
+    blurb: 'Lençóis, tira-manchas e panos que duram.',
+    match: /len[cç]ol|percarbonato|tira manchas|alvejante|panos? de limpeza|areia/i,
+  },
+  {
+    slug: 'beleza',
+    name: 'Beleza e cuidado',
+    blurb: 'Cabelo, pele e higiene do dia a dia.',
+    match: /depilat|queratina|m[aá]scara|shampoo|condicionador|escova de dentes|acne|hidrocol|creatina|maquiagem|batom|gloss|r[ií]mel|c[ií]lios|sobrancelha|esmalte|manicure|\bunhas?\b|skin ?care|s[eé]rum|hidratante|protetor solar|perfume|body splash|secador|escova secadora|chapinha|prancha|babyliss|cabelo|pinc[eé]is/i,
+  },
+  {
+    slug: 'decoracao',
+    name: 'Decoração',
+    blurb: 'Quadros, plantas e detalhes para a casa.',
+    match: /quadro|arranjo|vaso|decorat|fita dupla|natal|pisca|guirlanda/i,
+  },
+  {
+    slug: 'outros',
+    name: 'Outros',
+    blurb: 'O que não cabe nas outras prateleiras.',
+    match: /.*/,
+  },
+];
+
+/** A palavra de busca vence o título: um "kit pincel" que veio de "maquiagem" é beleza. */
+function categoryFromTerm(term: string | null): Category | undefined {
+  if (!term) return undefined;
+  if (KEYWORDS.beleza.includes(term)) return CATEGORIES.find((category) => category.slug === 'beleza');
+  if (KEYWORDS.natal.includes(term)) return CATEGORIES.find((category) => category.slug === 'decoracao');
+  return undefined;
+}
+
+function categorize(offer: OfferRow): Category {
+  const fromTerm = categoryFromTerm(offer.search_term);
+  if (fromTerm) return fromTerm;
+  const haystack = `${offer.category ?? ''} ${offer.title}`;
+  return CATEGORIES.find((category) => category.match.test(haystack)) ?? CATEGORIES[CATEGORIES.length - 1];
+}
+
+// ---------------------------------------------------------------------------
+// Coleções
+// ---------------------------------------------------------------------------
+
+/**
+ * Coleções cruzam as prateleiras: um pisca-pisca de R$15 está em Decoração, em
+ * Natal e em "Até R$20". Ocasião vem da palavra de busca que trouxe o produto
+ * (ou do título); preço vem do preço.
+ */
+interface Collection {
+  slug: string;
+  name: string;
+  /** Rótulo curto da faixa de atalhos. */
+  label: string;
+  blurb: string;
+  heading: string;
+  includes: (item: SiteItem) => boolean;
+  /** Fora da época a coleção não aparece. */
+  active?: () => boolean;
+}
+
+/** Coleção com menos que isso não ganha página: estante vazia passa abandono. */
+const MIN_COLLECTION = 4;
+
+const COLLECTIONS: Collection[] = [
+  {
+    slug: 'natal',
+    name: 'Achadinhos de Natal',
+    label: 'Natal',
+    blurb: 'Enfeites, luzes e mesa posta para a festa.',
+    heading: 'Para enfeitar o <span class="hand">Natal</span>',
+    includes: (item) => KEYWORDS.natal.includes(item.searchTerm ?? '') || /natal|natalin|papai noel|pisca[ -]?pisca|guirlanda/i.test(item.title),
+    active: () => isChristmasSeason(),
+  },
+  {
+    slug: 'presentes',
+    name: 'Ideias de presente',
+    label: 'Presentes',
+    blurb: 'Para amigo secreto, mãe, sogra e quem mais estiver na lista.',
+    heading: 'Para dar de <span class="hand">presente</span>',
+    includes: (item) => KEYWORDS.presente.includes(item.searchTerm ?? '') || /presente|amigo secreto/i.test(item.title),
+  },
+  ...[20, 50, 100].map((limit) => ({
+    slug: `ate-${limit}`,
+    name: `Achados até R$${limit}`,
+    label: `Até R$${limit}`,
+    blurb: `Tudo que custa até R$${limit},00 hoje.`,
+    heading: `Até <span class="hand">R$${limit}</span>`,
+    includes: (item: SiteItem) => item.price <= limit,
+  })),
+];
+
+/** Coleções que valem página: na época, com estoque, e que não repetem a vitrine inteira. */
+function liveCollections(items: SiteItem[]): Collection[] {
+  return COLLECTIONS.filter((collection) => {
+    if (collection.active && !collection.active()) return false;
+    const count = items.filter(collection.includes).length;
+    return count >= MIN_COLLECTION && count < items.length;
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Formatação
+// ---------------------------------------------------------------------------
+
+function esc(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+const brlNumber = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const oneDecimal = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
+
+function brl(value: number): string {
+  return `R$ ${brlNumber.format(value)}`;
+}
+
+function soldLabel(sold: number | null): string | null {
+  if (!sold || sold <= 0) return null;
+  if (sold === 1) return '1 vendido';
+  if (sold < 1000) return `${sold} vendidos`;
+  return `${oneDecimal.format(sold / 1000)} mil vendidos`;
+}
+
+function dateBR(iso: string): string {
+  // `created_at` vem do SQLite como "AAAA-MM-DD HH:MM:SS", em UTC.
+  const date = new Date(iso.includes('T') ? iso : `${iso.replace(' ', 'T')}Z`);
+  return date.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+}
+
+/** Tira o grito de marketplace do começo ("QUEIMA DE ESTOQUE PROMOÇÃO!") e espaços duplos. */
+export function cleanTitle(title: string): string {
+  return title
+    .replace(/^[A-ZÀ-Ý0-9 ]{6,}!+\s*/u, '')
+    .replace(/\s+,/g, ',')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+function slugify(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .split('-')
+    .filter(Boolean)
+    .slice(0, 7)
+    .join('-')
+    .slice(0, 60)
+    .replace(/-+$/, '');
+}
+
+/** Texto de busca sem acento e em minúsculas: "lençol" acha "LENCOL" (lei de Postel). */
+function searchKey(text: string): string {
+  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
+
+// ---------------------------------------------------------------------------
+// Ícones: SVG de traço único, nada de caractere unicode.
+// ---------------------------------------------------------------------------
+
+const ICONS = {
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  star: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor" stroke="none"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  pin: '<path d="M12 21v-6m0 0c3.3 0 6-2.4 6-5.5S15.3 3.5 12 3.5 6 6 6 9.5 8.7 15 12 15Z"/>',
+} as const;
+
+function icon(name: keyof typeof ICONS, cls = 'ico'): string {
+  return `<svg class="${cls}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`;
+}
+
+// ---------------------------------------------------------------------------
+// Modelo da vitrine
+// ---------------------------------------------------------------------------
+
+interface SiteItem {
+  id: number;
+  title: string;
+  description: string;
+  category: Category;
+  searchTerm: string | null;
+  price: number;
+  originalPrice: number | null;
+  discount: number;
+  rating: number | null;
+  sold: number | null;
+  shop: string | null;
+  /** Foto tratada, servida daqui; ou a da Shopee, se o tratamento falhou. */
+  image: string;
+  /** Reserva quando `image` não carrega. */
+  fallback: string | null;
+  pinImage: string | null;
+  link: string;
+  path: string;
+  /** Data em que o preço foi consultado. */
+  checkedAt: string;
+  /** Ordem de entrada na vitrine (maior = mais novo). */
+  addedAt: number;
+}
+
+const FILLER = [/\s*Ideal para quem procura[^.]*\./gi, /\s*Confira a oferta antes que o pre[cç]o mude\./gi];
+
+function stripFiller(text: string): string {
+  return FILLER.reduce((acc, re) => acc.replace(re, ''), text).trim();
+}
+
+/**
+ * Ofertas cuja foto da Shopee é um banner de promoção e não mostra o produto.
+ * A vitrine não exibe produto sem foto do produto. Edite à mão quando aparecer outra.
+ */
+const BANNER_PHOTOS = new Set<number>([7]);
+
+async function toSiteItem(offer: OfferRow, baseUrl: string): Promise<SiteItem | null> {
+  const pinFile = offer.pin_image_path ? path.basename(offer.pin_image_path) : null;
+  const pinOnDisk = pinFile && fs.existsSync(path.join(PUBLIC_DIR, 'pins', pinFile));
+  const pinImage = pinOnDisk ? `${baseUrl}/pins/${pinFile}` : null;
+  const remote = offer.image_url ?? pinImage;
+  if (!remote || BANNER_PHOTOS.has(offer.id)) return null;
+
+  const treated = offer.image_url
+    ? await treatProductPhoto(offer.image_url, path.join(IMG_DIR, `${offer.id}.webp`))
+    : false;
+
+  const title = cleanTitle(offer.title);
+  // A descrição de reserva do copywriter termina com frases de enchimento que os
+  // dados não sustentam ("Ideal para...", "Confira antes que o preço mude").
+  // Na vitrine fica só o que é fato.
+  const description = stripFiller(offer.pin_description?.trim() ?? '') || `${title} por ${brl(offer.price)} na Shopee.`;
+
+  return {
+    id: offer.id,
+    title,
+    description,
+    category: categorize(offer),
+    searchTerm: offer.search_term ?? null,
+    price: offer.price,
+    originalPrice: offer.original_price && offer.original_price > offer.price ? offer.original_price : null,
+    discount: offer.discount,
+    rating: offer.rating,
+    sold: offer.sold,
+    shop: offer.shop_name,
+    image: treated ? `${SITE_PATH}/img/${offer.id}.webp` : remote,
+    fallback: treated ? remote : pinImage,
+    pinImage,
+    link: offer.affiliate_url,
+    path: `${SITE_PATH}/p/${offer.id}-${slugify(title)}/`,
+    checkedAt: dateBR(offer.created_at),
+    addedAt: Date.parse(offer.feed_at ?? offer.created_at) || offer.id,
+  };
+}
+
+/** Só entra na vitrine o que já foi liberado no feed: mesmo critério do Pinterest. */
+async function loadItems(baseUrl: string): Promise<SiteItem[]> {
+  const rows = getDb()
+    .prepare(
+      `SELECT * FROM offers
+       WHERE status IN (?, ?) AND feed_at IS NOT NULL
+       ORDER BY feed_at DESC`,
+    )
+    .all(OFFER_STATUS.PROCESSED, OFFER_STATUS.POSTED) as OfferRow[];
+
+  const items: SiteItem[] = [];
+  for (const row of rows) {
+    const item = await toSiteItem(row, baseUrl);
+    if (item) items.push(item);
+  }
+  return items;
+}
+
+/** "Em alta": mais vendidos primeiro, nota como desempate. É a ordem padrão da vitrine. */
+function byPopularity(a: SiteItem, b: SiteItem): number {
+  return (b.sold ?? 0) - (a.sold ?? 0) || (b.rating ?? 0) - (a.rating ?? 0);
+}
+
+/** Código do produto, como num catálogo de revendedora: é o id real da oferta. */
+function code(item: SiteItem): string {
+  return `cód. ${String(item.id).padStart(2, '0')}`;
+}
+
+// ---------------------------------------------------------------------------
+// Peças de HTML
+// ---------------------------------------------------------------------------
+
+interface PageMeta {
+  title: string;
+  description: string;
+  canonical: string;
+  image?: string | null;
+  type?: 'website' | 'product';
+}
+
+/** Data desta edição, no fuso de quem compra. */
+const EDITION = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' });
+
+function layout(meta: PageMeta, body: string, bodyClass = ''): string {
+  const image = meta.image
+    ? `<meta property="og:image" content="${esc(meta.image)}">
+  <meta name="twitter:card" content="summary_large_image">`
+    : '';
+
+  return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>${esc(meta.title)}</title>
+  <meta name="description" content="${esc(meta.description)}">
+  <link rel="canonical" href="${esc(meta.canonical)}">
+  <meta name="theme-color" content="#2547D0">
+  <meta property="og:site_name" content="${BRAND}">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:type" content="${meta.type ?? 'website'}">
+  <meta property="og:title" content="${esc(meta.title)}">
+  <meta property="og:description" content="${esc(meta.description)}">
+  <meta property="og:url" content="${esc(meta.canonical)}">
+  ${image}
+  <link rel="preload" href="${SITE_PATH}/assets/fonts/familjen-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="${SITE_PATH}/assets/fonts/gochi-hand-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="${SITE_PATH}/assets/site.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="${SITE_PATH}/assets/site.js" defer></script>
+</head>
+<body class="${bodyClass}">
+  <a class="skip" href="#conteudo">Pular para os produtos</a>
+  <div class="awning" aria-hidden="true"></div>
+  ${header()}
+  <p class="disclosure">Links de afiliado: você paga o mesmo e a gente ganha comissão. <a href="${SITE_PATH}/#como-funciona">Como funciona</a></p>
+  <main id="conteudo">
+${body}
+  </main>
+  ${footer()}
+</body>
+</html>
+`;
+}
+
+function header(): string {
+  return `<header class="site-header">
+    <a class="wordmark" href="${SITE_PATH}/" aria-label="${BRAND}, página inicial">Achados<span>BR</span></a>
+    <p class="edition">Edição de ${EDITION}</p>
+    <a class="site-header__pin" href="${PINTEREST_URL}" rel="noopener" target="_blank">${icon('pin')}<span>Pinterest</span></a>
+  </header>`;
+}
+
+function footer(): string {
+  const year = new Date().getFullYear();
+  return `<footer class="site-footer">
+    <p>© ${year} ${BRAND} · catálogo diário de achados da Shopee. Preço e estoque podem mudar na loja.</p>
+    <nav aria-label="Rodapé">
+      <a href="${SITE_PATH}/#como-funciona">Como a gente ganha</a>
+      <a href="${SITE_PATH}/privacidade/">Privacidade</a>
+      <a href="${PINTEREST_URL}" rel="noopener" target="_blank">Pinterest</a>
+    </nav>
+  </footer>`;
+}
+
+/**
+ * Plaquinha de feira: papelão, tachinha e preço escrito à mão. É a assinatura
+ * da vitrine e aparece só no preço: em toda célula, no destaque da abertura e
+ * na página do produto.
+ */
+function board(item: SiteItem, size: 'cell' | 'hero' | 'big', extra = ''): string {
+  const [int, cents] = brlNumber.format(item.price).split(',');
+  const old = item.originalPrice ? `<s>de ${brl(item.originalPrice)}</s>` : '';
+  return `<p class="board board--${size}">${extra}${old}<b><small>R$</small> ${int},${cents}</b></p>`;
+}
+
+function metaLine(item: SiteItem): string {
+  const parts = [code(item)];
+  const sold = soldLabel(item.sold);
+  if (sold) parts.push(sold);
+  if (item.rating) parts.push(`nota ${oneDecimal.format(item.rating)} na Shopee`);
+  return parts.join(' · ');
+}
+
+function ctaButton(item: SiteItem, extraClass = ''): string {
+  // rel="sponsored": é o que o Google pede para link de afiliado.
+  return `<a class="btn ${extraClass}" href="${esc(item.link)}" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee ${icon('arrow')}</a>`;
+}
+
+function img(item: SiteItem, opts: { alt: string; eager?: boolean; size?: number }): string {
+  const size = opts.size ?? 720;
+  return `<img src="${esc(item.image)}" alt="${esc(opts.alt)}" width="${size}" height="${size}" loading="${opts.eager ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer"${item.fallback ? ` data-fallback="${esc(item.fallback)}"` : ''}>`;
+}
+
+/** Célula do catálogo: foto num bloco de cor, plaquinha presa embaixo, código e nome. */
+function cell(item: SiteItem, eager = false): string {
+  return `<article class="cell" data-cat="${item.category.slug}" data-price="${item.price}" data-sold="${item.sold ?? 0}" data-added="${item.addedAt}" data-q="${esc(searchKey(`${item.title} ${item.category.name}`))}">
+      <a class="cell__photo" href="${item.path}" tabindex="-1" aria-hidden="true">${img(item, { alt: '', eager })}</a>
+      ${board(item, 'cell')}
+      <p class="cell__meta">${metaLine(item)}</p>
+      <h3 class="cell__title"><a href="${item.path}">${esc(item.title)}</a></h3>
+      ${ctaButton(item, 'btn--text')}
+    </article>`;
+}
+
+function index(items: SiteItem[], active: string | null): string {
+  const counts = new Map<string, number>();
+  for (const item of items) counts.set(item.category.slug, (counts.get(item.category.slug) ?? 0) + 1);
+
+  const all = `<a href="${SITE_PATH}/#catalogo"${active ? '' : ' aria-current="page"'}>Todos <span>${items.length}</span></a>`;
+  const rest = CATEGORIES.filter((category) => counts.has(category.slug))
+    .map((category) => {
+      const on = category.slug === active;
+      return `<a href="${SITE_PATH}/c/${category.slug}/#catalogo"${on ? ' aria-current="page"' : ''}>${esc(category.name)} <span>${counts.get(category.slug)}</span></a>`;
+    })
+    .join('');
+  return `<nav class="index" aria-label="Categorias"><div class="index__list">${all}${rest}</div></nav>`;
+}
+
+function catalog(allItems: SiteItem[], shown: SiteItem[], active: string | null, heading: string): string {
+  const sorted = [...shown].sort(byPopularity);
+  return `${index(allItems, active)}
+  <section class="catalog" id="catalogo" aria-labelledby="catalogo-titulo">
+    <div class="catalog__head">
+      <h2 class="catalog__title" id="catalogo-titulo">${heading}</h2>
+      <p class="catalog__count" data-results aria-live="polite">${shown.length} ${shown.length === 1 ? 'achado' : 'achados'}</p>
+      <div class="catalog__tools">
+        <label class="search">
+          ${icon('search')}
+          <span class="sr">Buscar nos achados</span>
+          <input type="search" data-search placeholder="Buscar achado" autocomplete="off" enterkeyhint="search">
+        </label>
+        <label class="sort">
+          <span class="sr">Ordenar por</span>
+          <select data-sort>
+            <option value="popular">Mais vendidos</option>
+            <option value="new">Novidades</option>
+            <option value="price">Menor preço</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="grid" data-grid>
+      ${sorted.map((item, i) => cell(item, i < 4)).join('\n      ')}
+    </div>
+    <div class="empty" data-empty hidden>
+      <p class="empty__title">Nada com esse nome <span class="hand">por aqui.</span></p>
+      <p>Tente outra palavra ou veja todos os achados.</p>
+      <button class="btn btn--line" type="button" data-clear>${icon('close')} Limpar busca</button>
+    </div>
+  </section>`;
+}
+
+function editionEnd(active: boolean): string {
+  return `<section class="end" aria-labelledby="fim-titulo">
+    <div class="end__note">
+      <h2 id="fim-titulo">${active ? 'Fim desta <span class="hand">prateleira.</span>' : 'Fim da edição <span class="hand">de hoje.</span>'}</h2>
+      <p>Entra produto novo todo dia de manhã.</p>
+    </div>
+    <div class="end__cta">
+      <p>No Pinterest os achados chegam primeiro.</p>
+      <a class="btn btn--blue" href="${PINTEREST_URL}" rel="noopener" target="_blank">Seguir no Pinterest ${icon('arrow')}</a>
+    </div>
+  </section>`;
+}
+
+function howItWorks(): string {
+  return `<section class="how" id="como-funciona" aria-labelledby="como-titulo">
+    <h2 id="como-titulo">Como a gente <span class="hand">ganha</span></h2>
+    <div class="how__text">
+      <p>Os links daqui são de afiliado. Quando você compra na Shopee depois de clicar, a loja paga uma comissão pra gente. Você paga o mesmo preço.</p>
+      <p>O preço de cada produto é consultado no dia em que ele entra no catálogo. Promoção acaba e estoque muda, então confira o valor final na Shopee antes de fechar a compra.</p>
+      <p>Entram aqui produtos baratos e com muita venda na Shopee, quase todos de casa, cozinha e beleza. A compra, a entrega e a garantia são com a Shopee e com a loja vendedora.</p>
+    </div>
+  </section>`;
+}
+
+// ---------------------------------------------------------------------------
+// Páginas
+// ---------------------------------------------------------------------------
+
+/** Faixa de atalhos para as coleções, logo abaixo da capa. */
+function shelves(items: SiteItem[], active: string | null = null): string {
+  const live = liveCollections(items);
+  if (live.length === 0) return '';
+  const links = live
+    .map((collection) => {
+      const count = items.filter(collection.includes).length;
+      const on = collection.slug === active;
+      return `<a href="${SITE_PATH}/c/${collection.slug}/#catalogo"${on ? ' aria-current="page"' : ''}><b>${esc(collection.label)}</b> <span>${count}</span></a>`;
+    })
+    .join('');
+  return `<nav class="shelves" aria-label="Coleções"><p class="shelves__label">Atalhos</p><div class="shelves__list">${links}</div></nav>`;
+}
+
+function collectionPage(items: SiteItem[], collection: Collection, baseUrl: string): string {
+  const shown = items.filter(collection.includes);
+  const body = `
+  <section class="spread spread--cat" aria-labelledby="capa-titulo">
+    <div class="spread__cover">
+      <nav class="crumbs" aria-label="Você está em"><a href="${SITE_PATH}/">Início</a> / <span aria-current="page">${esc(collection.label)}</span></nav>
+      <h1 id="capa-titulo">${esc(collection.name)}</h1>
+      <p>${esc(collection.blurb)}</p>
+    </div>
+  </section>
+  ${shelves(items, collection.slug)}
+  ${catalog(items, shown, collection.slug, collection.heading)}
+  ${editionEnd(true)}
+`;
+  return layout(
+    {
+      title: `${collection.name} · ${BRAND}`,
+      description: `${collection.blurb} ${shown.length} achados da Shopee a partir de ${brl(Math.min(...shown.map((i) => i.price)))}.`,
+      canonical: `${baseUrl}${SITE_PATH}/c/${collection.slug}/`,
+      image: shown[0]?.pinImage ?? shown[0]?.fallback ?? null,
+    },
+    body,
+    'page-category',
+  );
+}
+
+function homePage(items: SiteItem[], baseUrl: string): string {
+  const cheapest = [...items].sort((a, b) => a.price - b.price || byPopularity(a, b))[0];
+  const top = [...items].sort(byPopularity)[0];
+
+  // Página dupla de catálogo: a capa em azul, o achado mais barato em destaque
+  // no rosa. No celular o destaque some e a grade sobe para a primeira tela.
+  const body = `
+  <section class="spread" aria-labelledby="capa-titulo">
+    <div class="spread__cover">
+      <h1 id="capa-titulo">O catálogo dos achados <span class="hand">baratinhos</span></h1>
+      <p>Coisas úteis da Shopee a partir de ${brl(cheapest.price)}, escolhidas todo dia.</p>
+    </div>
+    <a class="spread__feature" href="${cheapest.path}" aria-label="${esc(`${cheapest.title}, ${brl(cheapest.price)}`)}">
+      <span class="spread__photo">${img(cheapest, { alt: '', eager: true })}</span>
+      ${board(cheapest, 'hero', `<span class="board__meta">${metaLine(cheapest)}</span>`)}
+    </a>
+  </section>
+
+  ${shelves(items)}
+  ${catalog(items, items, null, 'Saindo mais <span class="hand">hoje</span>')}
+  ${editionEnd(false)}
+  ${howItWorks()}
+`;
+
+  return layout(
+    {
+      title: `${BRAND} · O catálogo dos achados baratinhos da Shopee`,
+      description: `${items.length} achados úteis da Shopee a partir de ${brl(cheapest.price)}, escolhidos todo dia. Preço com data da consulta e link direto para a loja.`,
+      canonical: `${baseUrl}${SITE_PATH}/`,
+      image: top?.pinImage ?? top?.fallback ?? null,
+    },
+    body,
+    'page-home',
+  );
+}
+
+function categoryPage(items: SiteItem[], category: Category, baseUrl: string): string {
+  const shown = items.filter((item) => item.category.slug === category.slug);
+  const body = `
+  <section class="spread spread--cat" aria-labelledby="capa-titulo">
+    <div class="spread__cover">
+      <nav class="crumbs" aria-label="Você está em"><a href="${SITE_PATH}/">Início</a> / <span aria-current="page">${esc(category.name)}</span></nav>
+      <h1 id="capa-titulo">${esc(category.name)}</h1>
+      <p>${esc(category.blurb)}</p>
+    </div>
+  </section>
+  ${catalog(items, shown, category.slug, `Mais vendidos da <span class="hand">prateleira</span>`)}
+  ${editionEnd(true)}
+`;
+  return layout(
+    {
+      title: `${category.name} · ${BRAND}`,
+      description: `${category.blurb} ${shown.length} achados da Shopee a partir de ${brl(Math.min(...shown.map((i) => i.price)))}.`,
+      canonical: `${baseUrl}${SITE_PATH}/c/${category.slug}/`,
+      image: shown[0]?.pinImage ?? shown[0]?.fallback ?? null,
+    },
+    body,
+    'page-category',
+  );
+}
+
+function productPage(item: SiteItem, items: SiteItem[], baseUrl: string): string {
+  const related = items
+    .filter((other) => other.id !== item.id && other.category.slug === item.category.slug)
+    .sort(byPopularity)
+    .slice(0, 4);
+  const fill = items
+    .filter((other) => other.id !== item.id && !related.includes(other))
+    .sort(byPopularity)
+    .slice(0, 4 - related.length);
+  const more = [...related, ...fill];
+
+  const body = `
+  <article class="product">
+    <figure class="product__media">
+      <span class="product__photo">${img(item, { alt: item.title, eager: true })}</span>
+    </figure>
+    <div class="product__info">
+      <nav class="crumbs" aria-label="Você está em">
+        <a href="${SITE_PATH}/">Início</a> / <a href="${SITE_PATH}/c/${item.category.slug}/">${esc(item.category.name)}</a>
+      </nav>
+      <h1 class="product__title">${esc(item.title)}</h1>
+      <p class="product__meta">${metaLine(item)}</p>
+      ${board(item, 'big')}
+      ${ctaButton(item, 'btn--blue btn--xl')}
+      <p class="product__note">Preço visto em ${item.checkedAt}. Pode ter mudado na Shopee.</p>
+      <dl class="facts">
+        ${item.shop ? `<div><dt>Loja</dt><dd>${esc(item.shop)}</dd></div>` : ''}
+        <div><dt>Prateleira</dt><dd><a href="${SITE_PATH}/c/${item.category.slug}/">${esc(item.category.name)}</a></dd></div>
+      </dl>
+      <p class="product__desc">${esc(item.description)}</p>
+    </div>
+  </article>
+
+  <div class="buybar" data-buybar>
+    <p class="buybar__price"><small>R$</small> ${brlNumber.format(item.price)}</p>
+    ${ctaButton(item, 'btn--blue')}
+  </div>
+
+  ${more.length ? `<section class="catalog catalog--more" aria-labelledby="junto-titulo">
+    <div class="catalog__head"><h2 class="catalog__title" id="junto-titulo">Leva <span class="hand">junto</span></h2></div>
+    <div class="grid">
+      ${more.map((other) => cell(other)).join('\n      ')}
+    </div>
+  </section>` : ''}
+`;
+
+  return layout(
+    {
+      title: `${item.title} por ${brl(item.price)} · ${BRAND}`,
+      description: item.description.slice(0, 160),
+      canonical: `${baseUrl}${item.path}`,
+      // O pin 2:3 rende melhor no Pinterest e no WhatsApp que a foto quadrada.
+      image: item.pinImage ?? item.fallback,
+      type: 'product',
+    },
+    body,
+    'page-product',
+  );
+}
+
+function privacyPage(baseUrl: string): string {
+  const updated = new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' });
+  const body = `
+  <section class="prose">
+    <h1>Privacidade</h1>
+    <p class="prose__date">Atualizada em ${updated}.</p>
+    <h2>O que coletamos</h2>
+    <p>Nada. O ${BRAND} não pede cadastro, não usa cookies próprios e não tem ferramenta de rastreamento ou análise de visitas.</p>
+    <h2>Links de afiliado</h2>
+    <p>Os botões "Ver na Shopee" levam para a Shopee com um código de afiliado. Ao chegar lá, valem a política de privacidade e os cookies da Shopee.</p>
+    <h2>Imagens</h2>
+    <p>As fotos dos produtos são servidas por este site. Se uma delas falhar, a página carrega a original dos servidores da Shopee.</p>
+    <h2>Contato</h2>
+    <p>Dúvidas pelo Pinterest: <a href="${PINTEREST_URL}" rel="noopener" target="_blank">pinterest.com/achadosdobr</a>.</p>
+  </section>
+`;
+  return layout(
+    {
+      title: `Privacidade · ${BRAND}`,
+      description: `Como o ${BRAND} trata seus dados: sem cadastro, sem cookies próprios e sem rastreamento.`,
+      canonical: `${baseUrl}${SITE_PATH}/privacidade/`,
+    },
+    body,
+    'page-prose',
+  );
+}
+
+function sitemap(items: SiteItem[], categories: Category[], collections: Collection[], baseUrl: string): string {
+  const urls = [
+    `${SITE_PATH}/`,
+    ...categories.map((category) => `${SITE_PATH}/c/${category.slug}/`),
+    ...collections.map((collection) => `${SITE_PATH}/c/${collection.slug}/`),
+    ...items.map((item) => item.path),
+  ];
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((url) => `  <url><loc>${esc(baseUrl + url)}</loc></url>`).join('\n')}
+</urlset>
+`;
+}
+
+// ---------------------------------------------------------------------------
+// Escrita
+// ---------------------------------------------------------------------------
+
+function writePage(relative: string, html: string): void {
+  const file = path.join(SITE_DIR, relative, 'index.html');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, html);
+}
+
+/** Foto de produto que saiu da vitrine não fica ocupando espaço no repositório. */
+function pruneImages(items: SiteItem[]): void {
+  if (!fs.existsSync(IMG_DIR)) return;
+  const keep = new Set(items.map((item) => `${item.id}.webp`));
+  for (const file of fs.readdirSync(IMG_DIR)) {
+    if (!keep.has(file)) fs.rmSync(path.join(IMG_DIR, file));
+  }
+}
+
+export interface SiteBuildResult {
+  products: number;
+  categories: number;
+  dir: string;
+}
+
+export async function buildSite(): Promise<SiteBuildResult> {
+  const baseUrl = (config.publicBaseUrl || DEFAULT_BASE).replace(/\/+$/, '');
+  const items = await loadItems(baseUrl);
+
+  if (items.length === 0) {
+    logger.warn('Nenhuma oferta liberada no feed ainda: a vitrine não foi gerada.');
+    return { products: 0, categories: 0, dir: SITE_DIR };
+  }
+
+  // Páginas geradas saem e entram de novo: produto que deixou de existir não
+  // pode continuar no ar com preço velho.
+  for (const generated of ['p', 'c', 'privacidade']) {
+    fs.rmSync(path.join(SITE_DIR, generated), { recursive: true, force: true });
+  }
+  pruneImages(items);
+
+  const categories = CATEGORIES.filter((category) => items.some((item) => item.category.slug === category.slug));
+
+  writePage('.', homePage(items, baseUrl));
+  for (const category of categories) writePage(`c/${category.slug}`, categoryPage(items, category, baseUrl));
+  const collections = liveCollections(items);
+  for (const collection of collections) writePage(`c/${collection.slug}`, collectionPage(items, collection, baseUrl));
+  for (const item of items) writePage(item.path.slice(SITE_PATH.length + 1), productPage(item, items, baseUrl));
+  writePage('privacidade', privacyPage(baseUrl));
+  fs.writeFileSync(path.join(SITE_DIR, 'sitemap.xml'), sitemap(items, categories, collections, baseUrl));
+
+  const treated = items.filter((item) => item.image.startsWith(SITE_PATH)).length;
+  logger.success(
+    `Vitrine gerada: ${items.length} produtos (${treated} fotos tratadas) em ${categories.length} categorias e ${collections.length} coleções → ${SITE_PATH}/`,
+  );
+  return { products: items.length, categories: categories.length, dir: SITE_DIR };
+}

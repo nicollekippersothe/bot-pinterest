@@ -18,6 +18,8 @@ export interface OfferRow {
   category: string | null;
   commission_rate: number | null;
   shop_name: string | null;
+  /** Palavra de busca que trouxe o produto (só a fonte `api` grava). */
+  search_term: string | null;
   status: OfferStatus;
   pin_title: string | null;
   pin_description: string | null;
@@ -64,11 +66,11 @@ export function insertOffer(offer: MinedOffer): OfferRow | null {
       `INSERT OR IGNORE INTO offers
          (product_key, platform, title, original_url, affiliate_url, image_url,
           price, original_price, discount, rating, sold, category,
-          commission_rate, shop_name, status)
+          commission_rate, shop_name, search_term, status)
        VALUES
          (@productKey, @platform, @title, @originalUrl, @affiliateUrl, @imageUrl,
           @price, @originalPrice, @discount, @rating, @sold, @category,
-          @commissionRate, @shopName, @status)`,
+          @commissionRate, @shopName, @searchTerm, @status)`,
     )
     .run({
       productKey: offer.productKey,
@@ -85,6 +87,7 @@ export function insertOffer(offer: MinedOffer): OfferRow | null {
       category: offer.category ?? null,
       commissionRate: offer.commissionRate ?? null,
       shopName: offer.shopName ?? null,
+      searchTerm: offer.searchTerm ?? null,
       status: OFFER_STATUS.PENDING,
     });
 

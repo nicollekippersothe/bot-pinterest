@@ -1,0 +1,410 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T00:00:00Z",
+  "title": "Design System: Achados BR",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Papel",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#262626",
+          "#454545",
+          "#636363",
+          "#828282",
+          "#A1A1A1",
+          "#BFBFBF",
+          "#DBDBDB",
+          "#F2F2F2"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#121212",
+        "tonalRamp": [
+          "#121212",
+          "#262626",
+          "#454545",
+          "#636363",
+          "#828282",
+          "#A1A1A1",
+          "#DBDBDB",
+          "#F2F2F2"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Tinta 2",
+        "canonical": "#3D3D3D",
+        "tonalRamp": [
+          "#262626",
+          "#3D3D3D",
+          "#5C5C5C",
+          "#828282",
+          "#A1A1A1",
+          "#BFBFBF",
+          "#D6D6D6",
+          "#F2F2F2"
+        ]
+      },
+      "blue": {
+        "role": "primary",
+        "displayName": "Azul Cobalto",
+        "canonical": "#2547D0",
+        "tonalRamp": [
+          "#161D36",
+          "#152875",
+          "#1B37A8",
+          "#2547D0",
+          "#5F79E3",
+          "#93A4EC",
+          "#C2CCF4",
+          "#EDEFF8"
+        ]
+      },
+      "blue-deep": {
+        "role": "primary",
+        "displayName": "Cobalto Fundo",
+        "canonical": "#1B37A8",
+        "tonalRamp": [
+          "#161C37",
+          "#132777",
+          "#1B37A8",
+          "#284CDC",
+          "#5C78E5",
+          "#91A3ED",
+          "#C1CCF5",
+          "#EDEFF8"
+        ]
+      },
+      "pink": {
+        "role": "secondary",
+        "displayName": "Rosa Chiclete",
+        "canonical": "#FF8AA8",
+        "tonalRamp": [
+          "#3D0F1B",
+          "#8A0023",
+          "#C70033",
+          "#FF0545",
+          "#FF4273",
+          "#FF8AA8",
+          "#FFB8CA",
+          "#FAEBEF"
+        ]
+      },
+      "yellow": {
+        "role": "secondary",
+        "displayName": "Amarelo Toldo",
+        "canonical": "#FFD23F",
+        "tonalRamp": [
+          "#3D320F",
+          "#8A6900",
+          "#C79800",
+          "#FFC405",
+          "#FFD23F",
+          "#FFE180",
+          "#FFEEB8",
+          "#FAF6EB"
+        ]
+      },
+      "lime": {
+        "role": "tertiary",
+        "displayName": "Limão",
+        "canonical": "#C8F05A",
+        "tonalRamp": [
+          "#2F3913",
+          "#607E0B",
+          "#8AB611",
+          "#B3EA1A",
+          "#C8F05A",
+          "#D8F48A",
+          "#E9F9BE",
+          "#F5F9EC"
+        ]
+      },
+      "apricot": {
+        "role": "tertiary",
+        "displayName": "Damasco",
+        "canonical": "#FFD08A",
+        "tonalRamp": [
+          "#3D2B0F",
+          "#8A5200",
+          "#C77700",
+          "#FF9B05",
+          "#FFB342",
+          "#FFD08A",
+          "#FFE2B8",
+          "#FAF4EB"
+        ]
+      },
+      "sky": {
+        "role": "tertiary",
+        "displayName": "Céu",
+        "canonical": "#9FD8FF",
+        "tonalRamp": [
+          "#0F2B3D",
+          "#00528A",
+          "#0076C7",
+          "#0599FF",
+          "#42B2FF",
+          "#9FD8FF",
+          "#B8E2FF",
+          "#EBF4FA"
+        ]
+      },
+      "kraft": {
+        "role": "tertiary",
+        "displayName": "Kraft",
+        "canonical": "#C9A06B",
+        "tonalRamp": [
+          "#31281C",
+          "#4A3518",
+          "#654925",
+          "#926935",
+          "#C9A06B",
+          "#DDC3A2",
+          "#ECDDCB",
+          "#F6F3EF"
+        ]
+      },
+      "tack": {
+        "role": "tertiary",
+        "displayName": "Vinho Tachinha",
+        "canonical": "#7A2E1F",
+        "tonalRamp": [
+          "#341D19",
+          "#7A2E1F",
+          "#9F3C28",
+          "#CC5038",
+          "#D97B69",
+          "#E5A699",
+          "#F1CDC6",
+          "#F7EFEE"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Título da capa azul."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Títulos de produto, catálogo, estado vazio e fechamento."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Nome do produto na célula."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Parágrafos, descrição e privacidade."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Meta, contagem, data, rótulos e índice, com algarismos tabulares."
+      },
+      "price": {
+        "displayName": "Price",
+        "purpose": "Preço manuscrito na plaquinha e na barra de compra."
+      }
+    },
+    "shadows": [
+      {
+        "name": "board",
+        "value": "0 1px 1px rgb(70 45 10 / 0.35), 0 10px 14px -10px rgb(70 45 10 / 0.6)",
+        "purpose": "Plaquinha de preço pendurada."
+      },
+      {
+        "name": "tack",
+        "value": "0 2px 3px rgb(0 0 0 / 0.35)",
+        "purpose": "Cabeça da tachinha."
+      },
+      {
+        "name": "frame",
+        "value": "0 30px 50px -30px rgb(0 0 0 / 0.5)",
+        "purpose": "Moldura branca inclinada do destaque e da página de produto."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Toda transição e a queda da plaquinha."
+      },
+      {
+        "name": "hang",
+        "value": "1.1s var(--ease-out) 0.15s both",
+        "purpose": "Único movimento de entrada: a plaquinha do destaque cai presa na tachinha e balança até parar. Desligado com prefers-reduced-motion."
+      },
+      {
+        "name": "board-hover",
+        "value": "transform 0.35s var(--ease-out)",
+        "purpose": "Plaquinha endireita e sobe 4px no hover da célula."
+      },
+      {
+        "name": "button",
+        "value": "background-color 0.2s, transform 0.2s var(--ease-out)",
+        "purpose": "Hover de botão; seta anda 3px."
+      },
+      {
+        "name": "buybar",
+        "value": "transform 0.3s var(--ease-out)",
+        "purpose": "Barra de compra entra deslizando no celular."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "grid-3",
+        "value": "1080px"
+      },
+      {
+        "name": "mobile",
+        "value": "760px"
+      }
+    ],
+    "rule": "1.5px solid var(--ink)"
+  },
+  "components": [
+    {
+      "name": "Botão Azul",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Botão de compra preenchido: Ver na Shopee e Seguir no Pinterest.",
+      "html": "<a class=\"ds-btn ds-btn--blue\" href=\"#\">Ver na Shopee <svg class=\"ds-ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a>",
+      "css": ":root{--paper:#FFFFFF;--ink:#121212;--ink-2:#3D3D3D;--blue:#2547D0;--blue-deep:#1B37A8;--pink:#FF8AA8;--lime:#C8F05A;--apricot:#FFD08A;--sky:#9FD8FF;--yellow:#FFD23F;--kraft:#C9A06B;--tack:#7A2E1F;--rule:1.5px solid #121212;--ease-out:cubic-bezier(0.16,1,0.3,1)} .ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;border:0;font:700 1.05rem/1 'Familjen Grotesk',system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:background-color .2s,transform .2s cubic-bezier(0.16,1,0.3,1)} .ds-btn .ds-ico{transition:transform .2s cubic-bezier(0.16,1,0.3,1)} .ds-btn:hover .ds-ico{transform:translateX(3px)} .ds-btn:focus-visible{outline:3px solid #2547D0;outline-offset:3px} .ds-btn--blue{background:#2547D0;color:#FFFFFF} .ds-btn--blue:hover{background:#1B37A8} .ds-btn--blue:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Botão Azul XL",
+      "kind": "button",
+      "refersTo": "button-primary-xl",
+      "description": "Botão principal da página de produto, largura total.",
+      "html": "<a class=\"ds-btn ds-btn--blue ds-btn--xl\" href=\"#\">Ver na Shopee <svg class=\"ds-ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a>",
+      "css": ":root{--paper:#FFFFFF;--ink:#121212;--ink-2:#3D3D3D;--blue:#2547D0;--blue-deep:#1B37A8;--pink:#FF8AA8;--lime:#C8F05A;--apricot:#FFD08A;--sky:#9FD8FF;--yellow:#FFD23F;--kraft:#C9A06B;--tack:#7A2E1F;--rule:1.5px solid #121212;--ease-out:cubic-bezier(0.16,1,0.3,1)} .ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;border:0;font:700 1.05rem/1 'Familjen Grotesk',system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:background-color .2s,transform .2s cubic-bezier(0.16,1,0.3,1)} .ds-btn .ds-ico{transition:transform .2s cubic-bezier(0.16,1,0.3,1)} .ds-btn:hover .ds-ico{transform:translateX(3px)} .ds-btn:focus-visible{outline:3px solid #2547D0;outline-offset:3px} .ds-btn--blue{background:#2547D0;color:#FFFFFF} .ds-btn--blue:hover{background:#1B37A8} .ds-btn--xl{min-height:62px;font-size:1.2rem;width:100%} .ds-btn--blue:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Botão Contorno",
+      "kind": "button",
+      "refersTo": "button-line",
+      "description": "Ação secundária com contorno de filete; hover amarelo.",
+      "html": "<a class=\"ds-btn ds-btn--line\" href=\"#\">Limpar busca</a>",
+      "css": ":root{--paper:#FFFFFF;--ink:#121212;--ink-2:#3D3D3D;--blue:#2547D0;--blue-deep:#1B37A8;--pink:#FF8AA8;--lime:#C8F05A;--apricot:#FFD08A;--sky:#9FD8FF;--yellow:#FFD23F;--kraft:#C9A06B;--tack:#7A2E1F;--rule:1.5px solid #121212;--ease-out:cubic-bezier(0.16,1,0.3,1)} .ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;border:0;font:700 1.05rem/1 'Familjen Grotesk',system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:background-color .2s,transform .2s cubic-bezier(0.16,1,0.3,1)} .ds-btn .ds-ico{transition:transform .2s cubic-bezier(0.16,1,0.3,1)} .ds-btn:hover .ds-ico{transform:translateX(3px)} .ds-btn:focus-visible{outline:3px solid #2547D0;outline-offset:3px} .ds-btn--line{background:transparent;color:#121212;box-shadow:inset 0 0 0 1.5px #121212} .ds-btn--line:hover{background:#FFD23F} .ds-btn--line:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Botão Texto",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "Ver na Shopee dentro da célula, sem fundo.",
+      "html": "<a class=\"ds-btn ds-btn--text\" href=\"#\">Ver na Shopee <svg class=\"ds-ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a>",
+      "css": ":root{--paper:#FFFFFF;--ink:#121212;--ink-2:#3D3D3D;--blue:#2547D0;--blue-deep:#1B37A8;--pink:#FF8AA8;--lime:#C8F05A;--apricot:#FFD08A;--sky:#9FD8FF;--yellow:#FFD23F;--kraft:#C9A06B;--tack:#7A2E1F;--rule:1.5px solid #121212;--ease-out:cubic-bezier(0.16,1,0.3,1)} .ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;border:0;font:700 1.05rem/1 'Familjen Grotesk',system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:background-color .2s,transform .2s cubic-bezier(0.16,1,0.3,1)} .ds-btn .ds-ico{transition:transform .2s cubic-bezier(0.16,1,0.3,1)} .ds-btn:hover .ds-ico{transform:translateX(3px)} .ds-btn:focus-visible{outline:3px solid #2547D0;outline-offset:3px} .ds-btn--text{min-height:44px;padding:0;justify-content:flex-start;border-radius:0;font-size:.92rem;gap:6px;background:none;color:#121212} .ds-btn--text:hover{text-decoration:underline;text-underline-offset:.2em}"
+    },
+    {
+      "name": "Plaquinha de preço",
+      "kind": "custom",
+      "refersTo": "price-board",
+      "description": "Assinatura: preço manuscrito em papelão kraft preso por tachinha.",
+      "html": "<p class=\"ds-board\"><b><small>R$</small> 10,00</b><s>R$ 19,90</s></p>",
+      "css": ":root{--paper:#FFFFFF;--ink:#121212;--ink-2:#3D3D3D;--blue:#2547D0;--blue-deep:#1B37A8;--pink:#FF8AA8;--lime:#C8F05A;--apricot:#FFD08A;--sky:#9FD8FF;--yellow:#FFD23F;--kraft:#C9A06B;--tack:#7A2E1F;--rule:1.5px solid #121212;--ease-out:cubic-bezier(0.16,1,0.3,1)} .ds-board{position:relative;display:inline-block;background:#C9A06B;color:#121212;border-radius:3px;padding:8px 14px 10px;box-shadow:0 1px 1px rgb(70 45 10 / .35),0 10px 14px -10px rgb(70 45 10 / .6);transform:rotate(-1.8deg);transition:transform .35s cubic-bezier(0.16,1,0.3,1);font-family:'Familjen Grotesk',system-ui,sans-serif} .ds-board::before{content:'';position:absolute;top:-6px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#7A2E1F;box-shadow:0 2px 3px rgb(0 0 0 / .35)} .ds-board b{display:block;font:400 2.9rem/1 'Gochi Hand','Comic Neue',cursive;white-space:nowrap} .ds-board b small{font-size:max(14px,.48em)} .ds-board s{display:block;font-size:.78rem;font-weight:600;color:#4A3518} .ds-board:hover{transform:rotate(0deg) translateY(-4px)}"
+    },
+    {
+      "name": "Célula de produto",
+      "kind": "card",
+      "refersTo": "product-cell",
+      "description": "Célula da grade entre filetes, foto em campo de cor, plaquinha, meta, título e botão de texto.",
+      "html": "<article class=\"ds-cell\"><a class=\"ds-cell__photo\" href=\"#\"><span class=\"ds-cell__img\"></span></a><p class=\"ds-board\"><b><small>R$</small> 10,00</b></p><p class=\"ds-cell__meta\">cód. 18 · 200 mil vendidos</p><h3 class=\"ds-cell__title\"><a href=\"#\">Kit panos de limpeza aço premium</a></h3></article>",
+      "css": ":root{--paper:#FFFFFF;--ink:#121212;--ink-2:#3D3D3D;--blue:#2547D0;--blue-deep:#1B37A8;--pink:#FF8AA8;--lime:#C8F05A;--apricot:#FFD08A;--sky:#9FD8FF;--yellow:#FFD23F;--kraft:#C9A06B;--tack:#7A2E1F;--rule:1.5px solid #121212;--ease-out:cubic-bezier(0.16,1,0.3,1)} .ds-board{position:relative;display:inline-block;background:#C9A06B;color:#121212;border-radius:3px;padding:8px 14px 10px;box-shadow:0 1px 1px rgb(70 45 10 / .35),0 10px 14px -10px rgb(70 45 10 / .6);transform:rotate(-1.8deg);transition:transform .35s cubic-bezier(0.16,1,0.3,1);font-family:'Familjen Grotesk',system-ui,sans-serif} .ds-board::before{content:'';position:absolute;top:-6px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#7A2E1F;box-shadow:0 2px 3px rgb(0 0 0 / .35)} .ds-board b{display:block;font:400 2.9rem/1 'Gochi Hand','Comic Neue',cursive;white-space:nowrap} .ds-board b small{font-size:max(14px,.48em)} .ds-board s{display:block;font-size:.78rem;font-weight:600;color:#4A3518} .ds-board:hover{transform:rotate(0deg) translateY(-4px)} .ds-cell{display:flex;flex-direction:column;width:240px;padding:18px 18px 14px;border-right:1.5px solid #121212;border-bottom:1.5px solid #121212;background:#FFFFFF;color:#121212;font-family:'Familjen Grotesk',system-ui,sans-serif} .ds-cell__photo{display:block;padding:16px 16px 44px;background:#C8F05A} .ds-cell__img{display:block;aspect-ratio:1;background:#FFFFFF;border-radius:14px} .ds-cell .ds-board{align-self:flex-start;margin:-38px 0 0 10px} .ds-cell:hover .ds-board{transform:rotate(0deg) translateY(-4px)} .ds-cell__meta{margin-top:14px;font-size:.78rem;font-variant-numeric:tabular-nums;color:#3D3D3D} .ds-cell__title{margin:4px 0 0;font-size:1rem;font-weight:600;line-height:1.3;letter-spacing:-.005em} .ds-cell__title a{color:inherit;text-decoration:none} .ds-cell__title a:hover{text-decoration:underline} .ds-cell a:focus-visible{outline:3px solid #2547D0;outline-offset:3px}"
+    },
+    {
+      "name": "Índice de categorias",
+      "kind": "nav",
+      "refersTo": "index-tab",
+      "description": "Abas retas presas ao rolar; hover amarelo, aba atual invertida.",
+      "html": "<nav class=\"ds-index\"><a href=\"#\" aria-current=\"page\">Tudo <span>41</span></a><a href=\"#\">Cozinha <span>12</span></a><a href=\"#\">Beleza <span>9</span></a></nav>",
+      "css": ":root{--paper:#FFFFFF;--ink:#121212;--ink-2:#3D3D3D;--blue:#2547D0;--blue-deep:#1B37A8;--pink:#FF8AA8;--lime:#C8F05A;--apricot:#FFD08A;--sky:#9FD8FF;--yellow:#FFD23F;--kraft:#C9A06B;--tack:#7A2E1F;--rule:1.5px solid #121212;--ease-out:cubic-bezier(0.16,1,0.3,1)} .ds-index{display:flex;overflow-x:auto;background:#FFFFFF;border-bottom:1.5px solid #121212;font-family:'Familjen Grotesk',system-ui,sans-serif} .ds-index a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 18px;border-right:1.5px solid #121212;font-weight:600;font-size:.92rem;color:#121212;text-decoration:none} .ds-index a span{font-size:.75rem;font-variant-numeric:tabular-nums;color:#3D3D3D} .ds-index a:hover{background:#FFD23F} .ds-index a:focus-visible{outline:3px solid #2547D0;outline-offset:-3px} .ds-index a[aria-current]{background:#121212;color:#FFFFFF} .ds-index a[aria-current] span{color:#D6D6D6}"
+    },
+    {
+      "name": "Busca",
+      "kind": "input",
+      "refersTo": "search-input",
+      "description": "Pílula com filete e lupa em SVG; busca sem acento.",
+      "html": "<label class=\"ds-search\"><svg class=\"ds-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg><input type=\"search\" placeholder=\"Buscar achado\"></label>",
+      "css": ":root{--paper:#FFFFFF;--ink:#121212;--ink-2:#3D3D3D;--blue:#2547D0;--blue-deep:#1B37A8;--pink:#FF8AA8;--lime:#C8F05A;--apricot:#FFD08A;--sky:#9FD8FF;--yellow:#FFD23F;--kraft:#C9A06B;--tack:#7A2E1F;--rule:1.5px solid #121212;--ease-out:cubic-bezier(0.16,1,0.3,1)} .ds-search{position:relative;display:block;max-width:420px;font-family:'Familjen Grotesk',system-ui,sans-serif} .ds-search .ds-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:#121212} .ds-search input{width:100%;min-height:46px;padding:0 14px 0 42px;border:1.5px solid #121212;border-radius:999px;background:#FFFFFF;color:#121212;font:inherit;font-size:1rem;box-sizing:border-box} .ds-search input::placeholder{color:#5C5C5C} .ds-search input:focus-visible{outline:3px solid #2547D0;outline-offset:3px}"
+    },
+    {
+      "name": "Toldo",
+      "kind": "custom",
+      "refersTo": "awning",
+      "description": "Listras azul e amarelo de 32px com borda inferior em ondas, topo de toda página.",
+      "html": "<div class=\"ds-awning\" aria-hidden=\"true\"></div>",
+      "css": ":root{--paper:#FFFFFF;--ink:#121212;--ink-2:#3D3D3D;--blue:#2547D0;--blue-deep:#1B37A8;--pink:#FF8AA8;--lime:#C8F05A;--apricot:#FFD08A;--sky:#9FD8FF;--yellow:#FFD23F;--kraft:#C9A06B;--tack:#7A2E1F;--rule:1.5px solid #121212;--ease-out:cubic-bezier(0.16,1,0.3,1)} .ds-awning{height:26px;background:repeating-linear-gradient(90deg,#2547D0 0 32px,#FFD23F 32px 64px);-webkit-mask:linear-gradient(#000 0 0) top / 100% 12px no-repeat,radial-gradient(circle 16px at 16px 0,#000 97%,transparent) 0 12px / 32px 14px repeat-x;mask:linear-gradient(#000 0 0) top / 100% 12px no-repeat,radial-gradient(circle 16px at 16px 0,#000 97%,transparent) 0 12px / 32px 14px repeat-x}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A Banca do Catálogo",
+    "overview": "A vitrine é um catálogo de revendedora montado em banca de feira. Do catálogo impresso vêm a estrutura: página branca, filetes pretos, código de cada produto, campos de cor chapada que ocupam meia tela e uma grade de células como a de uma revista de vendas. Da feira vêm os objetos soltos por cima dessa página: o toldo listrado no topo, a plaquinha de papelão com o preço escrito à mão e a tachinha que a prende. O impresso organiza, a feira dá voz ao preço.\n\nO sistema existe para que quem chega de um pin, no celular, entenda em uma tela que aquilo é uma seleção diária de coisas baratas, veja o preço e siga para a Shopee. Por isso o preço é o objeto mais forte de cada célula e a única coisa escrita à mão de forma recorrente. Todo o resto é tipografia grotesca de catálogo, sem enfeite.\n\nEste mundo substitui o anterior (papel creme, serifa e terracota) e recusa também o oposto óbvio: o laranja de marketplace coberto de selos, contadores e faixas de desconto.",
+    "keyCharacteristics": [
+      "Página branca dividida por filetes pretos de 1,5px.",
+      "Campos de cor chapada em blocos grandes, nunca em detalhe.",
+      "Preço manuscrito em Gochi Hand sobre plaquinha kraft inclinada e presa por tachinha.",
+      "Familjen Grotesk para tudo o que é impresso.",
+      "Um único movimento de entrada: a plaquinha do destaque cai e balança até parar."
+    ],
+    "rules": [
+      {
+        "name": "A Regra da Tinta Chapada",
+        "body": "Cor entra como campo inteiro e chapado: meia tela, fundo de célula, bloco de fechamento ou listra do toldo. Nunca como degradê suave, borda colorida, sombra colorida ou texto miúdo colorido.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra do Amarelo Escasso",
+        "body": "O amarelo é a quarta tinta e aparece só no toldo, na palavra manuscrita da capa, na seleção de texto e nos hovers (índice e botão de contorno). Ele nunca vira fundo de seção nem de célula.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra do Kraft Exclusivo",
+        "body": "O kraft e o vinho existem só na plaquinha e na tachinha. Se um elemento é kraft, ele é preço.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra da Mão Única",
+        "body": "Gochi Hand escreve o preço e no máximo uma palavra por título (classe `.hand`, sempre em azul, ou em amarelo sobre a capa azul). Nunca parágrafo, botão, navegação, rótulo ou título inteiro.",
+        "section": "typography"
+      },
+      {
+        "name": "A Regra do Número Tabular",
+        "body": "Todo número que se compara (vendidos, código, data, contagem) usa `font-variant-numeric: tabular-nums`. O preço manuscrito é a exceção, porque é escrito à mão.",
+        "section": "typography"
+      },
+      {
+        "name": "A Regra do Papel Pregado",
+        "body": "Só ganha sombra o que está pregado ou apoiado sobre a página: plaquinha, tachinha e moldura de foto. Célula, botão, índice, busca e bloco de cor nunca têm sombra.",
+        "section": "elevation"
+      },
+      {
+        "name": "A Regra do Filete",
+        "body": "Toda divisão estrutural é um filete preto de 1,5px (`--rule`). Nada de caixa com sombra, nada de cinza claro como separador.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** separar tudo com o filete de 1,5px em #121212 e deixar o branco #FFFFFF como página.",
+      "**Do** colocar cor em campos chapados grandes: capa em #2547D0, destaque em #FF8AA8, fotos das células em rodízio limão, damasco, céu e rosa.",
+      "**Do** escrever o preço em Gochi Hand sobre a plaquinha kraft #C9A06B, inclinada e com tachinha #7A2E1F.",
+      "**Do** usar Familjen Grotesk para todo texto impresso, com títulos apertados (-0.035em a -0.04em).",
+      "**Do** manter alvos de toque de pelo menos 44px e contraste de texto acima de 4,5:1.",
+      "**Do** manter a faixa de divulgação de afiliado em toda página e `rel=\"sponsored\"` em todo link de compra.",
+      "**Do** desligar transições e a animação da plaquinha com `prefers-reduced-motion: reduce`."
+    ],
+    "donts": [
+      "**Don't** voltar ao mundo anterior: fundo creme, serifa de revista ou terracota.",
+      "**Don't** usar o laranja de marketplace, selos de desconto, contadores de urgência ou faixas de \"oferta\".",
+      "**Don't** usar Gochi Hand em mais de uma palavra por título, nem em botão, navegação ou parágrafo.",
+      "**Don't** pôr sombra em célula, botão, índice ou bloco de cor; sombra é só de plaquinha, tachinha e moldura.",
+      "**Don't** usar o amarelo #FFD23F como fundo de seção ou de célula.",
+      "**Don't** adicionar um segundo movimento de entrada além da queda da plaquinha do destaque.",
+      "**Don't** mostrar depoimento, avaliação própria, \"testado\" ou \"aprovado\"; a prova é preço, data, vendidos e loja."
+    ]
+  }
+}

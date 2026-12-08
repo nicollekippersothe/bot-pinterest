@@ -138,8 +138,6 @@ export function buildFallbackCopy(offer: OfferRow): GeneratedCopy {
   if (offer.original_price) {
     descriptionParts.push(`De ${formatBRL(offer.original_price)} por ${price}.`);
   }
-  descriptionParts.push(`Ideal para quem procura ${category.toLowerCase()} com bom custo-benefício.`);
-  descriptionParts.push('Confira a oferta antes que o preço mude.');
 
   const hashtags = normalizeHashtags([
     '#achadinhos',
