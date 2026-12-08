@@ -60,4 +60,26 @@ let chamadas = 0;
 await assert.rejects(() => withRetry(async () => { chamadas += 1; throw new Error('invalid signature'); }, 3, 0), /invalid signature/);
 assert.equal(chamadas, 1, 'erro que não é transitório não pode ser repetido');
 
-console.log('OK: mapeamento, filtros, diagnóstico e repetição da fonte "api"');
+// 4) Variedade: não deixa o mesmo tipo de produto dominar, mas completa se faltar opção.
+const { pickDiverse, titleTokens } = await import('../miner/affiliate-api.js');
+assert.deepEqual(titleTokens('Kit 10 Potes Herméticos de Vidro'), ['pote', 'hermetico', 'vidro']);
+
+const mk = (n: number, title: string) => ({ ...bom, productKey: `shopee:1.${n}`, title });
+const lista = [
+  mk(1, 'Pote Hermético de Vidro 800ml'),
+  mk(2, 'Pote Hermético Redondo 500ml'),
+  mk(3, 'Pote Hermético Quadrado Tampa Bambu'),
+  mk(4, 'Pote Hermético Marmita Fitness'),
+  mk(5, 'Tábua de Corte de Bambu'),
+  mk(6, 'Escorredor de Louça Dobrável'),
+  mk(7, 'Manta Casal Microfibra Macia'),
+];
+const variada = pickDiverse(lista, 4);
+assert.equal(variada.filter((o) => o.title.startsWith('Pote')).length, 2, 'no máximo 2 potes');
+assert.equal(variada.length, 4);
+assert.ok(variada.some((o) => o.title.startsWith('Tábua')) && variada.some((o) => o.title.startsWith('Escorredor')));
+
+const soPotes = pickDiverse(lista.slice(0, 4), 4);
+assert.equal(soPotes.length, 4, 'sem alternativa, completa com o que sobrou');
+
+console.log('OK: mapeamento, filtros, diagnóstico, variedade e repetição da fonte "api"');

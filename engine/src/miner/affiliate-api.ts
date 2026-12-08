@@ -158,6 +158,65 @@ function payout(offer: MinedOffer): number {
   return offer.commissionValue ?? 0;
 }
 
+const TITLE_STOPWORDS = new Set([
+  'kit', 'conjunto', 'jogo', 'combo', 'com', 'para', 'de', 'do', 'da', 'dos', 'das', 'e', 'em', 'a', 'o', 'um', 'uma',
+  'novo', 'nova', 'premium', 'original', 'top', 'pronta', 'entrega',
+]);
+
+/** Palavras significativas do título, sem acento, em minúsculas e no singular simples ("potes" -> "pote"). */
+export function titleTokens(title: string): string[] {
+  return title
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .split(/[^a-z]+/)
+    .filter((word) => word.length > 2 && !TITLE_STOPWORDS.has(word))
+    .map((word) => (word.length > 4 && word.endsWith('s') ? word.slice(0, -1) : word));
+}
+
+function jaccard(a: string[], b: string[]): number {
+  const setA = new Set(a);
+  const setB = new Set(b);
+  let shared = 0;
+  for (const word of setA) if (setB.has(word)) shared++;
+  const union = setA.size + setB.size - shared;
+  return union === 0 ? 0 : shared / union;
+}
+
+/**
+ * Escolhe `limit` ofertas sem repetir o mesmo tipo de produto. Percorre na ordem recebida (já por comissão) e pula
+ * a oferta quando o título é parecido demais com um já escolhido ou quando as duas primeiras palavras do título
+ * (onde o título da Shopee costuma dizer o que é o produto) já apareceram `maxPerFamily` vezes.
+ * Se a variedade não bastar, completa com o que sobrou, para a fila nunca ficar vazia.
+ */
+export function pickDiverse(sorted: MinedOffer[], limit: number, maxPerFamily = 2, maxSimilarity = 0.5): MinedOffer[] {
+  const picked: MinedOffer[] = [];
+  const pickedTokens: string[][] = [];
+  const headCount = new Map<string, number>();
+  const skipped: MinedOffer[] = [];
+
+  for (const offer of sorted) {
+    if (picked.length >= limit) break;
+    const tokens = titleTokens(offer.title);
+    const heads = tokens.slice(0, 2);
+    const tooSimilar = pickedTokens.some((other) => jaccard(tokens, other) >= maxSimilarity);
+    const familyFull = heads.some((head) => (headCount.get(head) ?? 0) >= maxPerFamily);
+    if (tooSimilar || familyFull) {
+      skipped.push(offer);
+      continue;
+    }
+    picked.push(offer);
+    pickedTokens.push(tokens);
+    for (const head of heads) headCount.set(head, (headCount.get(head) ?? 0) + 1);
+  }
+
+  for (const offer of skipped) {
+    if (picked.length >= limit) break;
+    picked.push(offer);
+  }
+  return picked;
+}
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const apiMiner: Miner = {
@@ -214,7 +273,9 @@ export const apiMiner: Miner = {
       `API de afiliados: ${candidates.length} produtos, ${good.length} passam nos filtros, ${fresh.length} inéditos`,
     );
 
-    const shortlist = fresh.sort((a, b) => payout(b) - payout(a)).slice(0, limit * 3);
+    // Variedade antes do corte: sem isso, 12 potes quase iguais ocupam o topo do ranking por comissão.
+    const ranked = fresh.sort((a, b) => payout(b) - payout(a));
+    const shortlist = pickDiverse(ranked, limit * 2);
     const needsImage = shortlist.some((offer) => !offer.imageUrl);
     const enriched = needsImage ? await enrichFromProductPages(await enrichFromDatafeed(shortlist)) : shortlist;
 
