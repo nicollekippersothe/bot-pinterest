@@ -40,7 +40,7 @@ de vendas na Shopee. O preço e a data em que foi consultado aparecem sempre à 
 - Todo link de compra é de afiliado, leva `rel="sponsored"` e a divulgação aparece em
   toda página.
 - Sem cookies e sem análise de visitas.
-- Pendência em aberto: o nome da marca. "Achados BR" é provisório.
+- Marca: Banca de Achadinhos (decidida em 08/12/2026). Endereço: bancadeachadinhos.vercel.app; domínio .com.br ainda não registrado.
 
 ## Evidence on Hand
 

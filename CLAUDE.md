@@ -158,6 +158,11 @@ publicam antes da marcação.
 
 ## 🛍️ Vitrine pública (`/achados/`)
 
+Marca: **Banca de Achadinhos**. Endereço público: `bancadeachadinhos.vercel.app` (domínio
+adicional do projeto na Vercel). Nele, a raiz redireciona para `/achados/` (`redirects` em
+`vercel.json`, condicionado ao host); em `bot-pinterest.vercel.app` nada muda, e é lá que
+ficam as imagens dos pins já publicados. `SITE_BASE_URL` troca o endereço usado no canonical e no sitemap.
+
 `publisher/site.ts` gera HTML estático em `public/achados/` a partir do banco: home,
 uma página por categoria (`c/<slug>/`), uma por produto (`p/<id>-<slug>/`), privacidade
 e `sitemap.xml`. Roda no workflow diário logo depois do feed (`npm run engine:site`).

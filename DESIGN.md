@@ -1,5 +1,5 @@
 ---
-name: Achados BR
+name: Banca de Achadinhos
 description: Catálogo de revendedora montado em banca de feira, com os achados baratos da Shopee escolhidos a cada dia.
 colors:
   paper: "#FFFFFF"
@@ -118,7 +118,7 @@ components:
     padding: "{spacing.cell}"
 ---
 
-# Design System: Achados BR
+# Design System: Banca de Achadinhos
 
 ## Overview
 
