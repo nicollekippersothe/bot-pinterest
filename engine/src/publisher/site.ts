@@ -22,9 +22,13 @@ import { logger } from '../utils/logger.js';
 export const SITE_PATH = '/achados';
 const SITE_DIR = path.join(PUBLIC_DIR, 'achados');
 const IMG_DIR = path.join(SITE_DIR, 'img');
-const BRAND = 'Achados BR';
+const BRAND = 'Banca de Achadinhos';
 const PINTEREST_URL = 'https://www.pinterest.com/achadosdobr/';
-const DEFAULT_BASE = 'https://bot-pinterest.vercel.app';
+/**
+ * Endereço público da vitrine. Nele a página inicial abre na raiz (rewrite em
+ * `vercel.json`); o endereço antigo continua servindo os arquivos dos pins.
+ */
+const DEFAULT_BASE = 'https://bancadeachadinhos.vercel.app';
 
 // ---------------------------------------------------------------------------
 // Categorias
@@ -404,7 +408,7 @@ ${body}
 
 function header(): string {
   return `<header class="site-header">
-    <a class="wordmark" href="${SITE_PATH}/" aria-label="${BRAND}, página inicial">Achados<span>BR</span></a>
+    <a class="wordmark" href="${SITE_PATH}/" aria-label="${BRAND}, página inicial">Banca de<span>Achadinhos</span></a>
     <p class="edition">Edição de ${EDITION}</p>
     <a class="site-header__pin" href="${PINTEREST_URL}" rel="noopener" target="_blank">${icon('pin')}<span>Pinterest</span></a>
   </header>`;
@@ -606,7 +610,7 @@ function homePage(items: SiteItem[], baseUrl: string): string {
     {
       title: `${BRAND} · O catálogo dos achados baratinhos da Shopee`,
       description: `${items.length} achados úteis da Shopee a partir de ${brl(cheapest.price)}, escolhidos todo dia. Preço com data da consulta e link direto para a loja.`,
-      canonical: `${baseUrl}${SITE_PATH}/`,
+      canonical: `${baseUrl}/`,
       image: top?.pinImage ?? top?.fallback ?? null,
     },
     body,
@@ -706,7 +710,7 @@ function privacyPage(baseUrl: string): string {
     <h1>Privacidade</h1>
     <p class="prose__date">Atualizada em ${updated}.</p>
     <h2>O que coletamos</h2>
-    <p>Nada. O ${BRAND} não pede cadastro, não usa cookies próprios e não tem ferramenta de rastreamento ou análise de visitas.</p>
+    <p>Nada. A ${BRAND} não pede cadastro, não usa cookies próprios e não tem ferramenta de rastreamento ou análise de visitas.</p>
     <h2>Links de afiliado</h2>
     <p>Os botões "Ver na Shopee" levam para a Shopee com um código de afiliado. Ao chegar lá, valem a política de privacidade e os cookies da Shopee.</p>
     <h2>Imagens</h2>
@@ -718,7 +722,7 @@ function privacyPage(baseUrl: string): string {
   return layout(
     {
       title: `Privacidade · ${BRAND}`,
-      description: `Como o ${BRAND} trata seus dados: sem cadastro, sem cookies próprios e sem rastreamento.`,
+      description: `Como a ${BRAND} trata seus dados: sem cadastro, sem cookies próprios e sem rastreamento.`,
       canonical: `${baseUrl}${SITE_PATH}/privacidade/`,
     },
     body,
@@ -728,7 +732,7 @@ function privacyPage(baseUrl: string): string {
 
 function sitemap(items: SiteItem[], categories: Category[], collections: Collection[], baseUrl: string): string {
   const urls = [
-    `${SITE_PATH}/`,
+    '/',
     ...categories.map((category) => `${SITE_PATH}/c/${category.slug}/`),
     ...collections.map((collection) => `${SITE_PATH}/c/${collection.slug}/`),
     ...items.map((item) => item.path),
@@ -766,7 +770,7 @@ export interface SiteBuildResult {
 }
 
 export async function buildSite(): Promise<SiteBuildResult> {
-  const baseUrl = (config.publicBaseUrl || DEFAULT_BASE).replace(/\/+$/, '');
+  const baseUrl = (process.env.SITE_BASE_URL || DEFAULT_BASE).replace(/\/+$/, '');
   const items = await loadItems(baseUrl);
 
   if (items.length === 0) {
