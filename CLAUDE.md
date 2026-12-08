@@ -165,6 +165,14 @@ e `sitemap.xml`. Roda no workflow diário logo depois do feed (`npm run engine:s
 - Entra o que tem `feed_at` (mesmo critério do Pinterest). As páginas geradas são
   apagadas e reescritas a cada execução; `assets/` (CSS, JS, fontes) é escrito à mão.
 - Categoria é deduzida do título (`CATEGORIES` em `site.ts`), no máximo seis grupos.
+- Coleções (`COLLECTIONS` em `site.ts`) cruzam as categorias: Natal (só de 1/11 a 25/12),
+  Presentes e faixas de preço (até R$20, R$50, R$100). Ocasião vem da coluna
+  `search_term`, a palavra de busca que trouxe o produto, ou do título. Coleção com
+  menos de 4 produtos, ou que repete a vitrine inteira, não ganha página.
+- As palavras de busca da fonte `api` ficam em `KEYWORDS` (`config/index.ts`), por tema:
+  casa, beleza, presente e natal (este só na época). `MINER_KEYWORDS` no ambiente
+  substitui tudo. O lote reveza entre palavras para nenhum tema tomar o lote inteiro.
+  Teto de preço padrão: R$300 (`AFFILIATE_MAX_PRICE`).
 - A página do produto usa o pin 2:3 como `og:image`; a foto na tela é a tratada
   (`img/`), com a da Shopee e depois o pin como reserva se ela falhar.
 - Links de compra levam `rel="sponsored"`; a divulgação de afiliado aparece no topo

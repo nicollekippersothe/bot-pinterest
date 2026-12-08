@@ -204,6 +204,29 @@ button, input, select { font: inherit; color: inherit; }
 
 /* ------------------------------------------------------------------ índice e catálogo */
 
+/* Atalhos para as coleções: fichas coloridas, a mesma régua do índice. */
+.shelves { display: flex; align-items: stretch; border-bottom: var(--rule); }
+.shelves__label {
+  flex: none; display: flex; align-items: center; padding: 0 18px; border-right: var(--rule);
+  font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em; color: var(--ink-2);
+}
+.shelves__list { display: flex; flex: 1; overflow-x: auto; scrollbar-width: none; }
+.shelves__list::-webkit-scrollbar { display: none; }
+.shelves a {
+  flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 64px; padding: 0 20px; border-right: var(--rule); text-decoration: none; color: var(--ink);
+  background: var(--lime);
+}
+.shelves a:nth-child(5n+2) { background: var(--apricot); }
+.shelves a:nth-child(5n+3) { background: var(--sky); }
+.shelves a:nth-child(5n+4) { background: var(--pink); }
+.shelves a:nth-child(5n+5) { background: var(--yellow); }
+.shelves a:last-child { border-right: 0; }
+.shelves b { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
+.shelves span { font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.shelves a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.shelves a[aria-current] { background: var(--ink); color: var(--paper); }
+
 .index { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: var(--rule); }
 .index__list { display: flex; overflow-x: auto; scrollbar-width: none; }
 .index__list::-webkit-scrollbar { display: none; }
@@ -345,6 +368,9 @@ button, input, select { font: inherit; color: inherit; }
   .spread__cover h1 { font-size: clamp(2rem, 9.4vw, 2.8rem); max-width: none; }
   .spread__cover p { font-size: 0.92rem; line-height: 1.35; }
   .index a { min-height: 44px; padding: 0 14px; }
+  .shelves__label { display: none; }
+  .shelves a { min-height: 48px; padding: 0 16px; flex-basis: auto; }
+  .shelves b { font-size: 0.95rem; }
   /* O destaque some no celular: o mesmo produto está na grade, logo abaixo. */
   .spread__feature { display: none; }
 

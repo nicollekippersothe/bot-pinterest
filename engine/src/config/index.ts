@@ -37,6 +37,28 @@ function asInt(value: string | undefined, fallback: number): number {
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
+/** Palavras de busca por tema. A vitrine monta as coleções a partir delas. */
+export const KEYWORDS = {
+  casa: ['organizador de cozinha', 'utensílios de cozinha', 'organizador de armário', 'organizador de banheiro', 'potes herméticos', 'utilidades domésticas', 'decoração de sala'],
+  beleza: ['maquiagem', 'skincare', 'acessórios para cabelo', 'kit manicure', 'organizador de maquiagem', 'escova secadora', 'perfume feminino'],
+  presente: ['presente criativo', 'amigo secreto', 'kit presente feminino', 'presente para mãe'],
+  natal: ['decoração de natal', 'enfeite de natal', 'pisca pisca', 'mesa posta natal'],
+};
+
+/** Natal vale de 1º de novembro a 25 de dezembro, no fuso de Brasília. */
+export function isChristmasSeason(now: Date = new Date()): boolean {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', month: 'numeric', day: 'numeric' }).formatToParts(now);
+  const part = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  const month = part('month');
+  const day = part('day');
+  return month === 11 || (month === 12 && day <= 25);
+}
+
+function defaultKeywords(): string[] {
+  const { casa, beleza, presente, natal } = KEYWORDS;
+  return [...casa, ...beleza, ...presente, ...(isChristmasSeason() ? natal : [])];
+}
+
 export const config = {
   anthropicApiKey: process.env.ANTHROPIC_API_KEY ?? '',
   anthropicModel: process.env.ANTHROPIC_MODEL ?? 'claude-opus-5',
@@ -66,11 +88,9 @@ export const config = {
   miner: {
     source: (process.env.MINER_SOURCE ?? 'mock') as MinerSource,
     /** Palavras-chave usadas na busca, separadas por vírgula. */
-    keywords: (process.env.MINER_KEYWORDS ??
-      'organizador de cozinha,utensílios de cozinha,decoração para casa,organizador de armário,organizador de banheiro,potes herméticos,panos de limpeza,utilidades domésticas,gadgets de cozinha,decoração de sala')
-      .split(',')
-      .map((k) => k.trim())
-      .filter(Boolean),
+    keywords: process.env.MINER_KEYWORDS
+      ? process.env.MINER_KEYWORDS.split(',').map((k) => k.trim()).filter(Boolean)
+      : defaultKeywords(),
     /** Quantidade de ofertas novas buscadas por execução. */
     limit: asInt(process.env.MINER_LIMIT, 10),
     /** Desconto mínimo (%) para uma oferta ser considerada. */
@@ -91,8 +111,8 @@ export const config = {
     /** Comissão mínima (%). */
     minCommission: asInt(process.env.AFFILIATE_MIN_COMMISSION, 5),
     minSales: asInt(process.env.AFFILIATE_MIN_SALES, 100),
-    /** Teto de preço em R$: "achadinho" é compra por impulso. Sem teto, a comissão em reais favorece móveis caros. */
-    maxPrice: Number(process.env.AFFILIATE_MAX_PRICE ?? 150),
+    /** Teto de preço em R$. Sem teto, a comissão em reais favorece móveis caros. 300 deixa entrar presente de Natal; a vitrine separa por faixa. */
+    maxPrice: Number(process.env.AFFILIATE_MAX_PRICE ?? 300),
     /** Palavras de produtos fora do nicho (casa e cozinha). `*` no fim aceita variações (automotiv* = automotivo, automotiva). */
     blockTerms: (process.env.AFFILIATE_BLOCK_TERMS ?? 'automotiv*,veicular,pneu,pneus,moto,motos,carro,carros')
       .split(',')

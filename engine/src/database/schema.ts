@@ -55,6 +55,7 @@ export const OFFER_COLUMNS: { name: string; definition: string }[] = [
   { name: 'commission_rate', definition: 'REAL' },
   { name: 'shop_name', definition: 'TEXT' },
   { name: 'feed_at', definition: 'TEXT' },
+  { name: 'search_term', definition: 'TEXT' },
 ];
 
 /** Estados possíveis de uma oferta ao longo do pipeline. */

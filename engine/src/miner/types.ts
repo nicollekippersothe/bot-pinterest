@@ -26,6 +26,8 @@ export interface MinedOffer {
   /** Comissão estimada em reais, informada pelo painel. */
   commissionValue?: number | null;
   shopName?: string | null;
+  /** Palavra de busca que trouxe o produto: é o que põe o achado numa coleção (Natal, presente). */
+  searchTerm?: string | null;
 }
 
 export interface MinerOptions {

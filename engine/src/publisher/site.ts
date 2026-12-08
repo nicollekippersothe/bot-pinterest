@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { config, PUBLIC_DIR } from '../config/index.js';
+import { config, isChristmasSeason, KEYWORDS, PUBLIC_DIR } from '../config/index.js';
 import { getDb } from '../database/db.js';
 import type { OfferRow } from '../database/offers.js';
 import { OFFER_STATUS } from '../database/schema.js';
@@ -68,13 +68,13 @@ const CATEGORIES: Category[] = [
     slug: 'beleza',
     name: 'Beleza e cuidado',
     blurb: 'Cabelo, pele e higiene do dia a dia.',
-    match: /depilat|queratina|m[aá]scara|shampoo|condicionador|escova de dentes|acne|hidrocol|creatina/i,
+    match: /depilat|queratina|m[aá]scara|shampoo|condicionador|escova de dentes|acne|hidrocol|creatina|maquiagem|batom|gloss|r[ií]mel|c[ií]lios|sobrancelha|esmalte|manicure|\bunhas?\b|skin ?care|s[eé]rum|hidratante|protetor solar|perfume|body splash|secador|escova secadora|chapinha|prancha|babyliss|cabelo|pinc[eé]is/i,
   },
   {
     slug: 'decoracao',
     name: 'Decoração',
     blurb: 'Quadros, plantas e detalhes para a casa.',
-    match: /quadro|arranjo|vaso|decorat|fita dupla/i,
+    match: /quadro|arranjo|vaso|decorat|fita dupla|natal|pisca|guirlanda/i,
   },
   {
     slug: 'outros',
@@ -84,9 +84,80 @@ const CATEGORIES: Category[] = [
   },
 ];
 
+/** A palavra de busca vence o título: um "kit pincel" que veio de "maquiagem" é beleza. */
+function categoryFromTerm(term: string | null): Category | undefined {
+  if (!term) return undefined;
+  if (KEYWORDS.beleza.includes(term)) return CATEGORIES.find((category) => category.slug === 'beleza');
+  if (KEYWORDS.natal.includes(term)) return CATEGORIES.find((category) => category.slug === 'decoracao');
+  return undefined;
+}
+
 function categorize(offer: OfferRow): Category {
+  const fromTerm = categoryFromTerm(offer.search_term);
+  if (fromTerm) return fromTerm;
   const haystack = `${offer.category ?? ''} ${offer.title}`;
   return CATEGORIES.find((category) => category.match.test(haystack)) ?? CATEGORIES[CATEGORIES.length - 1];
+}
+
+// ---------------------------------------------------------------------------
+// Coleções
+// ---------------------------------------------------------------------------
+
+/**
+ * Coleções cruzam as prateleiras: um pisca-pisca de R$15 está em Decoração, em
+ * Natal e em "Até R$20". Ocasião vem da palavra de busca que trouxe o produto
+ * (ou do título); preço vem do preço.
+ */
+interface Collection {
+  slug: string;
+  name: string;
+  /** Rótulo curto da faixa de atalhos. */
+  label: string;
+  blurb: string;
+  heading: string;
+  includes: (item: SiteItem) => boolean;
+  /** Fora da época a coleção não aparece. */
+  active?: () => boolean;
+}
+
+/** Coleção com menos que isso não ganha página: estante vazia passa abandono. */
+const MIN_COLLECTION = 4;
+
+const COLLECTIONS: Collection[] = [
+  {
+    slug: 'natal',
+    name: 'Achadinhos de Natal',
+    label: 'Natal',
+    blurb: 'Enfeites, luzes e mesa posta para a festa.',
+    heading: 'Para enfeitar o <span class="hand">Natal</span>',
+    includes: (item) => KEYWORDS.natal.includes(item.searchTerm ?? '') || /natal|natalin|papai noel|pisca[ -]?pisca|guirlanda/i.test(item.title),
+    active: () => isChristmasSeason(),
+  },
+  {
+    slug: 'presentes',
+    name: 'Ideias de presente',
+    label: 'Presentes',
+    blurb: 'Para amigo secreto, mãe, sogra e quem mais estiver na lista.',
+    heading: 'Para dar de <span class="hand">presente</span>',
+    includes: (item) => KEYWORDS.presente.includes(item.searchTerm ?? '') || /presente|amigo secreto/i.test(item.title),
+  },
+  ...[20, 50, 100].map((limit) => ({
+    slug: `ate-${limit}`,
+    name: `Achados até R$${limit}`,
+    label: `Até R$${limit}`,
+    blurb: `Tudo que custa até R$${limit},00 hoje.`,
+    heading: `Até <span class="hand">R$${limit}</span>`,
+    includes: (item: SiteItem) => item.price <= limit,
+  })),
+];
+
+/** Coleções que valem página: na época, com estoque, e que não repetem a vitrine inteira. */
+function liveCollections(items: SiteItem[]): Collection[] {
+  return COLLECTIONS.filter((collection) => {
+    if (collection.active && !collection.active()) return false;
+    const count = items.filter(collection.includes).length;
+    return count >= MIN_COLLECTION && count < items.length;
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -175,6 +246,7 @@ interface SiteItem {
   title: string;
   description: string;
   category: Category;
+  searchTerm: string | null;
   price: number;
   originalPrice: number | null;
   discount: number;
@@ -228,6 +300,7 @@ async function toSiteItem(offer: OfferRow, baseUrl: string): Promise<SiteItem | 
     title,
     description,
     category: categorize(offer),
+    searchTerm: offer.search_term ?? null,
     price: offer.price,
     originalPrice: offer.original_price && offer.original_price > offer.price ? offer.original_price : null,
     discount: offer.discount,
@@ -465,6 +538,46 @@ function howItWorks(): string {
 // Páginas
 // ---------------------------------------------------------------------------
 
+/** Faixa de atalhos para as coleções, logo abaixo da capa. */
+function shelves(items: SiteItem[], active: string | null = null): string {
+  const live = liveCollections(items);
+  if (live.length === 0) return '';
+  const links = live
+    .map((collection) => {
+      const count = items.filter(collection.includes).length;
+      const on = collection.slug === active;
+      return `<a href="${SITE_PATH}/c/${collection.slug}/#catalogo"${on ? ' aria-current="page"' : ''}><b>${esc(collection.label)}</b> <span>${count}</span></a>`;
+    })
+    .join('');
+  return `<nav class="shelves" aria-label="Coleções"><p class="shelves__label">Atalhos</p><div class="shelves__list">${links}</div></nav>`;
+}
+
+function collectionPage(items: SiteItem[], collection: Collection, baseUrl: string): string {
+  const shown = items.filter(collection.includes);
+  const body = `
+  <section class="spread spread--cat" aria-labelledby="capa-titulo">
+    <div class="spread__cover">
+      <nav class="crumbs" aria-label="Você está em"><a href="${SITE_PATH}/">Início</a> / <span aria-current="page">${esc(collection.label)}</span></nav>
+      <h1 id="capa-titulo">${esc(collection.name)}</h1>
+      <p>${esc(collection.blurb)}</p>
+    </div>
+  </section>
+  ${shelves(items, collection.slug)}
+  ${catalog(items, shown, collection.slug, collection.heading)}
+  ${editionEnd(true)}
+`;
+  return layout(
+    {
+      title: `${collection.name} · ${BRAND}`,
+      description: `${collection.blurb} ${shown.length} achados da Shopee a partir de ${brl(Math.min(...shown.map((i) => i.price)))}.`,
+      canonical: `${baseUrl}${SITE_PATH}/c/${collection.slug}/`,
+      image: shown[0]?.pinImage ?? shown[0]?.fallback ?? null,
+    },
+    body,
+    'page-category',
+  );
+}
+
 function homePage(items: SiteItem[], baseUrl: string): string {
   const cheapest = [...items].sort((a, b) => a.price - b.price || byPopularity(a, b))[0];
   const top = [...items].sort(byPopularity)[0];
@@ -483,6 +596,7 @@ function homePage(items: SiteItem[], baseUrl: string): string {
     </a>
   </section>
 
+  ${shelves(items)}
   ${catalog(items, items, null, 'Saindo mais <span class="hand">hoje</span>')}
   ${editionEnd(false)}
   ${howItWorks()}
@@ -612,10 +726,11 @@ function privacyPage(baseUrl: string): string {
   );
 }
 
-function sitemap(items: SiteItem[], categories: Category[], baseUrl: string): string {
+function sitemap(items: SiteItem[], categories: Category[], collections: Collection[], baseUrl: string): string {
   const urls = [
     `${SITE_PATH}/`,
     ...categories.map((category) => `${SITE_PATH}/c/${category.slug}/`),
+    ...collections.map((collection) => `${SITE_PATH}/c/${collection.slug}/`),
     ...items.map((item) => item.path),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -670,13 +785,15 @@ export async function buildSite(): Promise<SiteBuildResult> {
 
   writePage('.', homePage(items, baseUrl));
   for (const category of categories) writePage(`c/${category.slug}`, categoryPage(items, category, baseUrl));
+  const collections = liveCollections(items);
+  for (const collection of collections) writePage(`c/${collection.slug}`, collectionPage(items, collection, baseUrl));
   for (const item of items) writePage(item.path.slice(SITE_PATH.length + 1), productPage(item, items, baseUrl));
   writePage('privacidade', privacyPage(baseUrl));
-  fs.writeFileSync(path.join(SITE_DIR, 'sitemap.xml'), sitemap(items, categories, baseUrl));
+  fs.writeFileSync(path.join(SITE_DIR, 'sitemap.xml'), sitemap(items, categories, collections, baseUrl));
 
   const treated = items.filter((item) => item.image.startsWith(SITE_PATH)).length;
   logger.success(
-    `Vitrine gerada: ${items.length} produtos (${treated} fotos tratadas) em ${categories.length} categorias → ${SITE_PATH}/`,
+    `Vitrine gerada: ${items.length} produtos (${treated} fotos tratadas) em ${categories.length} categorias e ${collections.length} coleções → ${SITE_PATH}/`,
   );
   return { products: items.length, categories: categories.length, dir: SITE_DIR };
 }

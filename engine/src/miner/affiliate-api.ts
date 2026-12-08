@@ -158,6 +158,23 @@ function payout(offer: MinedOffer): number {
   return offer.commissionValue ?? 0;
 }
 
+/** Pega o melhor de cada palavra de busca, depois o segundo melhor de cada uma, e assim por diante. */
+export function interleaveByTerm(sorted: MinedOffer[]): MinedOffer[] {
+  const queues = new Map<string, MinedOffer[]>();
+  for (const offer of sorted) {
+    const term = offer.searchTerm ?? '';
+    const queue = queues.get(term) ?? [];
+    queue.push(offer);
+    queues.set(term, queue);
+  }
+  const out: MinedOffer[] = [];
+  const lists = [...queues.values()];
+  for (let round = 0; out.length < sorted.length; round++) {
+    for (const list of lists) if (list[round]) out.push(list[round]);
+  }
+  return out;
+}
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const apiMiner: Miner = {
@@ -185,7 +202,7 @@ export const apiMiner: Miner = {
           try {
             for (const node of await fetchNodes(keyword, page, sort)) {
               const offer = mapNode(node);
-              if (offer && !byKey.has(offer.productKey)) byKey.set(offer.productKey, offer);
+              if (offer && !byKey.has(offer.productKey)) byKey.set(offer.productKey, { ...offer, searchTerm: keyword });
             }
           } catch (error) {
             failures++;
@@ -214,7 +231,9 @@ export const apiMiner: Miner = {
       `API de afiliados: ${candidates.length} produtos, ${good.length} passam nos filtros, ${fresh.length} inéditos`,
     );
 
-    const shortlist = fresh.sort((a, b) => payout(b) - payout(a)).slice(0, limit * 3);
+    // Revezamento entre palavras de busca: ordenar só pela comissão deixaria um tema
+    // (o que paga mais) tomar o lote inteiro, e as coleções de Natal ou beleza ficariam vazias.
+    const shortlist = interleaveByTerm(fresh.sort((a, b) => payout(b) - payout(a))).slice(0, limit * 3);
     const needsImage = shortlist.some((offer) => !offer.imageUrl);
     const enriched = needsImage ? await enrichFromProductPages(await enrichFromDatafeed(shortlist)) : shortlist;
 
