@@ -67,7 +67,7 @@ const CATEGORIES: Category[] = [
   {
     slug: 'beleza',
     name: 'Beleza e cuidado',
-    blurb: 'Cabelo, pele e higiene com nota alta.',
+    blurb: 'Cabelo, pele e higiene do dia a dia.',
     match: /depilat|queratina|m[aá]scara|shampoo|condicionador|escova de dentes|acne|hidrocol|creatina/i,
   },
   {
@@ -107,12 +107,6 @@ const oneDecimal = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
 
 function brl(value: number): string {
   return `R$ ${brlNumber.format(value)}`;
-}
-
-/** Preço com o "R$" menor, como na etiqueta de feira. */
-function priceHtml(value: number): string {
-  const [int, cents] = brlNumber.format(value).split(',');
-  return `<span class="cur">R$</span>${int}<span class="cents">,${cents}</span>`;
 }
 
 function soldLabel(sold: number | null): string | null {
@@ -157,11 +151,11 @@ function searchKey(text: string): string {
 }
 
 // ---------------------------------------------------------------------------
-// Ícones: desenhados em SVG, traço único de 1.6, nada de caractere unicode.
+// Ícones: SVG de traço único, nada de caractere unicode.
 // ---------------------------------------------------------------------------
 
 const ICONS = {
-  arrow: '<path d="M7 17 17 7M8 7h9v9"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   star: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor" stroke="none"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
@@ -169,7 +163,7 @@ const ICONS = {
 } as const;
 
 function icon(name: keyof typeof ICONS, cls = 'ico'): string {
-  return `<svg class="${cls}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`;
+  return `<svg class="${cls}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -200,19 +194,34 @@ interface SiteItem {
   addedAt: number;
 }
 
+const FILLER = [/\s*Ideal para quem procura[^.]*\./gi, /\s*Confira a oferta antes que o pre[cç]o mude\./gi];
+
+function stripFiller(text: string): string {
+  return FILLER.reduce((acc, re) => acc.replace(re, ''), text).trim();
+}
+
+/**
+ * Ofertas cuja foto da Shopee é um banner de promoção e não mostra o produto.
+ * A vitrine não exibe produto sem foto do produto. Edite à mão quando aparecer outra.
+ */
+const BANNER_PHOTOS = new Set<number>([7]);
+
 async function toSiteItem(offer: OfferRow, baseUrl: string): Promise<SiteItem | null> {
   const pinFile = offer.pin_image_path ? path.basename(offer.pin_image_path) : null;
   const pinOnDisk = pinFile && fs.existsSync(path.join(PUBLIC_DIR, 'pins', pinFile));
   const pinImage = pinOnDisk ? `${baseUrl}/pins/${pinFile}` : null;
   const remote = offer.image_url ?? pinImage;
-  if (!remote) return null;
+  if (!remote || BANNER_PHOTOS.has(offer.id)) return null;
 
   const treated = offer.image_url
     ? await treatProductPhoto(offer.image_url, path.join(IMG_DIR, `${offer.id}.webp`))
     : false;
 
   const title = cleanTitle(offer.title);
-  const description = offer.pin_description?.trim() || `${title} por ${brl(offer.price)} na Shopee.`;
+  // A descrição de reserva do copywriter termina com frases de enchimento que os
+  // dados não sustentam ("Ideal para...", "Confira antes que o preço mude").
+  // Na vitrine fica só o que é fato.
+  const description = stripFiller(offer.pin_description?.trim() ?? '') || `${title} por ${brl(offer.price)} na Shopee.`;
 
   return {
     id: offer.id,
@@ -258,6 +267,11 @@ function byPopularity(a: SiteItem, b: SiteItem): number {
   return (b.sold ?? 0) - (a.sold ?? 0) || (b.rating ?? 0) - (a.rating ?? 0);
 }
 
+/** Código do produto, como num catálogo de revendedora: é o id real da oferta. */
+function code(item: SiteItem): string {
+  return `cód. ${String(item.id).padStart(2, '0')}`;
+}
+
 // ---------------------------------------------------------------------------
 // Peças de HTML
 // ---------------------------------------------------------------------------
@@ -269,6 +283,9 @@ interface PageMeta {
   image?: string | null;
   type?: 'website' | 'product';
 }
+
+/** Data desta edição, no fuso de quem compra. */
+const EDITION = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' });
 
 function layout(meta: PageMeta, body: string, bodyClass = ''): string {
   const image = meta.image
@@ -284,7 +301,7 @@ function layout(meta: PageMeta, body: string, bodyClass = ''): string {
   <title>${esc(meta.title)}</title>
   <meta name="description" content="${esc(meta.description)}">
   <link rel="canonical" href="${esc(meta.canonical)}">
-  <meta name="theme-color" content="#F2EDE4">
+  <meta name="theme-color" content="#2547D0">
   <meta property="og:site_name" content="${BRAND}">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:type" content="${meta.type ?? 'website'}">
@@ -292,16 +309,17 @@ function layout(meta: PageMeta, body: string, bodyClass = ''): string {
   <meta property="og:description" content="${esc(meta.description)}">
   <meta property="og:url" content="${esc(meta.canonical)}">
   ${image}
-  <link rel="preload" href="${SITE_PATH}/assets/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="${SITE_PATH}/assets/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="${SITE_PATH}/assets/fonts/familjen-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="${SITE_PATH}/assets/fonts/gochi-hand-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="${SITE_PATH}/assets/site.css">
   <script>document.documentElement.classList.add('js')</script>
   <script src="${SITE_PATH}/assets/site.js" defer></script>
 </head>
 <body class="${bodyClass}">
   <a class="skip" href="#conteudo">Pular para os produtos</a>
-  <p class="disclosure">Links de afiliado: se você comprar, a gente ganha uma comissão. O preço é o mesmo pra você.</p>
+  <div class="awning" aria-hidden="true"></div>
   ${header()}
+  <p class="disclosure">Links de afiliado: você paga o mesmo e a gente ganha comissão. <a href="${SITE_PATH}/#como-funciona">Como funciona</a></p>
   <main id="conteudo">
 ${body}
   </main>
@@ -312,51 +330,45 @@ ${body}
 }
 
 function header(): string {
-  return `<header class="site-header shell">
-    <a class="wordmark" href="${SITE_PATH}/" aria-label="${BRAND}, página inicial">Achados <span>BR</span></a>
-    <nav class="site-nav" aria-label="Principal">
-      <a href="${SITE_PATH}/#catalogo">Achados</a>
-      <a href="${PINTEREST_URL}" rel="noopener" target="_blank">Pinterest</a>
-    </nav>
+  return `<header class="site-header">
+    <a class="wordmark" href="${SITE_PATH}/" aria-label="${BRAND}, página inicial">Achados<span>BR</span></a>
+    <p class="edition">Edição de ${EDITION}</p>
+    <a class="site-header__pin" href="${PINTEREST_URL}" rel="noopener" target="_blank">${icon('pin')}<span>Pinterest</span></a>
   </header>`;
 }
 
 function footer(): string {
   const year = new Date().getFullYear();
   return `<footer class="site-footer">
-    <div class="shell footer-grid">
-      <p class="footer-mark" aria-hidden="true">Achados</p>
-      <nav class="footer-links" aria-label="Rodapé">
-        <a href="${PINTEREST_URL}" rel="noopener" target="_blank">Pinterest</a>
-        <a href="${SITE_PATH}/#como-funciona">Como a gente ganha</a>
-        <a href="${SITE_PATH}/privacidade/">Privacidade</a>
-      </nav>
-      <p class="footer-note">© ${year} ${BRAND}. Preços e estoque podem mudar na Shopee.</p>
-    </div>
+    <p>© ${year} ${BRAND} · catálogo diário de achados da Shopee. Preço e estoque podem mudar na loja.</p>
+    <nav aria-label="Rodapé">
+      <a href="${SITE_PATH}/#como-funciona">Como a gente ganha</a>
+      <a href="${SITE_PATH}/privacidade/">Privacidade</a>
+      <a href="${PINTEREST_URL}" rel="noopener" target="_blank">Pinterest</a>
+    </nav>
   </footer>`;
 }
 
-function meta(item: SiteItem): string {
-  const parts: string[] = [];
-  if (item.rating) {
-    parts.push(`<span class="rating">${icon('star', 'ico ico--star')}${oneDecimal.format(item.rating)}<span class="sr"> de 5</span></span>`);
-  }
-  const sold = soldLabel(item.sold);
-  if (sold) parts.push(`<span>${sold}</span>`);
-  return parts.length ? `<p class="meta">${parts.join('')}</p>` : '';
-}
-
 /**
- * Etiqueta de preço: o movimento-assinatura da vitrine. Papel com furo e
- * barbante, como as etiquetas de bazar onde se garimpa achado. Aparece só no
- * preço, em todo card e na página do produto, e em nenhum outro lugar.
+ * Plaquinha de feira: papelão, tachinha e preço escrito à mão. É a assinatura
+ * da vitrine e aparece só no preço: em toda célula, no destaque da abertura e
+ * na página do produto.
  */
-function tag(item: SiteItem, size: 'card' | 'big' = 'card'): string {
-  const old = item.originalPrice ? `<s class="tag__old">${brl(item.originalPrice)}</s>` : '';
-  return `<p class="tag tag--${size}">${old}<span class="tag__price">${priceHtml(item.price)}</span></p>`;
+function board(item: SiteItem, size: 'cell' | 'hero' | 'big', extra = ''): string {
+  const [int, cents] = brlNumber.format(item.price).split(',');
+  const old = item.originalPrice ? `<s>de ${brl(item.originalPrice)}</s>` : '';
+  return `<p class="board board--${size}">${extra}${old}<b><small>R$</small> ${int},${cents}</b></p>`;
 }
 
-function ctaButton(item: SiteItem, extraClass: string): string {
+function metaLine(item: SiteItem): string {
+  const parts = [code(item)];
+  const sold = soldLabel(item.sold);
+  if (sold) parts.push(sold);
+  if (item.rating) parts.push(`nota ${oneDecimal.format(item.rating)} na Shopee`);
+  return parts.join(' · ');
+}
+
+function ctaButton(item: SiteItem, extraClass = ''): string {
   // rel="sponsored": é o que o Google pede para link de afiliado.
   return `<a class="btn ${extraClass}" href="${esc(item.link)}" rel="sponsored nofollow noopener" target="_blank">Ver na Shopee ${icon('arrow')}</a>`;
 }
@@ -366,41 +378,39 @@ function img(item: SiteItem, opts: { alt: string; eager?: boolean; size?: number
   return `<img src="${esc(item.image)}" alt="${esc(opts.alt)}" width="${size}" height="${size}" loading="${opts.eager ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer"${item.fallback ? ` data-fallback="${esc(item.fallback)}"` : ''}>`;
 }
 
-function card(item: SiteItem, eager = false): string {
-  return `<article class="card" data-cat="${item.category.slug}" data-price="${item.price}" data-sold="${item.sold ?? 0}" data-added="${item.addedAt}" data-q="${esc(searchKey(`${item.title} ${item.category.name}`))}">
-      <a class="card__media" href="${item.path}" tabindex="-1" aria-hidden="true">
-        ${img(item, { alt: '', eager })}
-        ${tag(item)}
-      </a>
-      <div class="card__body">
-        <h3 class="card__title"><a href="${item.path}">${esc(item.title)}</a></h3>
-        ${meta(item)}
-        <p class="sr">Preço: ${brl(item.price)}</p>
-        ${ctaButton(item, 'btn--soft')}
-      </div>
+/** Célula do catálogo: foto num bloco de cor, plaquinha presa embaixo, código e nome. */
+function cell(item: SiteItem, eager = false): string {
+  return `<article class="cell" data-cat="${item.category.slug}" data-price="${item.price}" data-sold="${item.sold ?? 0}" data-added="${item.addedAt}" data-q="${esc(searchKey(`${item.title} ${item.category.name}`))}">
+      <a class="cell__photo" href="${item.path}" tabindex="-1" aria-hidden="true">${img(item, { alt: '', eager })}</a>
+      ${board(item, 'cell')}
+      <p class="cell__meta">${metaLine(item)}</p>
+      <h3 class="cell__title"><a href="${item.path}">${esc(item.title)}</a></h3>
+      ${ctaButton(item, 'btn--text')}
     </article>`;
 }
 
-function chips(items: SiteItem[], active: string | null): string {
+function index(items: SiteItem[], active: string | null): string {
   const counts = new Map<string, number>();
   for (const item of items) counts.set(item.category.slug, (counts.get(item.category.slug) ?? 0) + 1);
 
-  const all = `<a class="chip${active ? '' : ' is-active'}" href="${SITE_PATH}/#catalogo"${active ? '' : ' aria-current="page"'}>Todos <span>${items.length}</span></a>`;
+  const all = `<a href="${SITE_PATH}/#catalogo"${active ? '' : ' aria-current="page"'}>Todos <span>${items.length}</span></a>`;
   const rest = CATEGORIES.filter((category) => counts.has(category.slug))
     .map((category) => {
       const on = category.slug === active;
-      return `<a class="chip${on ? ' is-active' : ''}" href="${SITE_PATH}/c/${category.slug}/#catalogo"${on ? ' aria-current="page"' : ''}>${esc(category.name)} <span>${counts.get(category.slug)}</span></a>`;
+      return `<a href="${SITE_PATH}/c/${category.slug}/#catalogo"${on ? ' aria-current="page"' : ''}>${esc(category.name)} <span>${counts.get(category.slug)}</span></a>`;
     })
     .join('');
-  return `<nav class="chips" aria-label="Categorias">${all}${rest}</nav>`;
+  return `<nav class="index" aria-label="Categorias"><div class="index__list">${all}${rest}</div></nav>`;
 }
 
-function catalog(allItems: SiteItem[], shown: SiteItem[], active: string | null): string {
+function catalog(allItems: SiteItem[], shown: SiteItem[], active: string | null, heading: string): string {
   const sorted = [...shown].sort(byPopularity);
-  return `<section class="catalog" id="catalogo" aria-label="Produtos">
-    <div class="toolbar shell">
-      ${chips(allItems, active)}
-      <div class="toolbar__tools">
+  return `${index(allItems, active)}
+  <section class="catalog" id="catalogo" aria-labelledby="catalogo-titulo">
+    <div class="catalog__head">
+      <h2 class="catalog__title" id="catalogo-titulo">${heading}</h2>
+      <p class="catalog__count" data-results aria-live="polite">${shown.length} ${shown.length === 1 ? 'achado' : 'achados'}</p>
+      <div class="catalog__tools">
         <label class="search">
           ${icon('search')}
           <span class="sr">Buscar nos achados</span>
@@ -409,51 +419,44 @@ function catalog(allItems: SiteItem[], shown: SiteItem[], active: string | null)
         <label class="sort">
           <span class="sr">Ordenar por</span>
           <select data-sort>
-            <option value="popular">Em alta</option>
+            <option value="popular">Mais vendidos</option>
             <option value="new">Novidades</option>
             <option value="price">Menor preço</option>
           </select>
         </label>
       </div>
     </div>
-    <p class="shell results" data-results aria-live="polite">${shown.length} ${shown.length === 1 ? 'achado' : 'achados'}</p>
-    <div class="shell">
-      <div class="grid" data-grid>
-        ${sorted.map((item, i) => card(item, i < 4)).join('\n        ')}
-      </div>
-      <div class="empty" data-empty hidden>
-        <p class="empty__title">Nada com esse nome por aqui.</p>
-        <p>Tente outra palavra ou veja todos os achados.</p>
-        <button class="btn btn--line" type="button" data-clear>${icon('close')} Limpar busca</button>
-      </div>
-      <div class="catalog-end">
-        <p class="catalog-end__title">Você viu ${active ? 'tudo desta prateleira' : 'todos os achados de hoje'}.</p>
-        <p>Entra produto novo todo dia de manhã. No Pinterest você vê primeiro.</p>
-        <a class="btn btn--line" href="${PINTEREST_URL}" rel="noopener" target="_blank">${icon('pin')} Seguir no Pinterest</a>
-      </div>
+    <div class="grid" data-grid>
+      ${sorted.map((item, i) => cell(item, i < 4)).join('\n      ')}
+    </div>
+    <div class="empty" data-empty hidden>
+      <p class="empty__title">Nada com esse nome <span class="hand">por aqui.</span></p>
+      <p>Tente outra palavra ou veja todos os achados.</p>
+      <button class="btn btn--line" type="button" data-clear>${icon('close')} Limpar busca</button>
     </div>
   </section>`;
 }
 
-function rail(items: SiteItem[], heading: string, id: string): string {
-  if (items.length < 3) return '';
-  return `<section class="section section--rail" aria-labelledby="${id}">
-    <h2 class="t-h2 shell" id="${id}">${heading}</h2>
-    <div class="rail" data-rail tabindex="0" aria-label="${esc(heading.replace(/<[^>]+>/g, ' '))}">
-      ${items.map((item) => card(item)).join('\n      ')}
+function editionEnd(active: boolean): string {
+  return `<section class="end" aria-labelledby="fim-titulo">
+    <div class="end__note">
+      <h2 id="fim-titulo">${active ? 'Fim desta <span class="hand">prateleira.</span>' : 'Fim da edição <span class="hand">de hoje.</span>'}</h2>
+      <p>Entra produto novo todo dia de manhã.</p>
+    </div>
+    <div class="end__cta">
+      <p>No Pinterest os achados chegam primeiro.</p>
+      <a class="btn btn--blue" href="${PINTEREST_URL}" rel="noopener" target="_blank">Seguir no Pinterest ${icon('arrow')}</a>
     </div>
   </section>`;
 }
 
 function howItWorks(): string {
-  return `<section class="section how" id="como-funciona" aria-labelledby="como-titulo">
-    <div class="shell how__grid">
-      <h2 class="t-h2" id="como-titulo">Como a<br>gente ganha</h2>
-      <div class="how__text">
-        <p class="t-lead">Os links daqui são de afiliado. Quando você compra na Shopee depois de clicar, a loja paga uma comissão pra gente. Você paga o mesmo preço.</p>
-        <p>O preço de cada produto é consultado no dia em que ele entra no site. Promoção acaba e estoque muda, então confira o valor final na Shopee antes de fechar a compra.</p>
-        <p>Entram aqui produtos com avaliação alta e preço baixo, na maior parte para casa e cozinha. A compra, a entrega e a garantia são todas com a Shopee e com a loja vendedora.</p>
-      </div>
+  return `<section class="how" id="como-funciona" aria-labelledby="como-titulo">
+    <h2 id="como-titulo">Como a gente <span class="hand">ganha</span></h2>
+    <div class="how__text">
+      <p>Os links daqui são de afiliado. Quando você compra na Shopee depois de clicar, a loja paga uma comissão pra gente. Você paga o mesmo preço.</p>
+      <p>O preço de cada produto é consultado no dia em que ele entra no catálogo. Promoção acaba e estoque muda, então confira o valor final na Shopee antes de fechar a compra.</p>
+      <p>Entram aqui produtos baratos e com muita venda na Shopee, quase todos de casa, cozinha e beleza. A compra, a entrega e a garantia são com a Shopee e com a loja vendedora.</p>
     </div>
   </section>`;
 }
@@ -463,29 +466,32 @@ function howItWorks(): string {
 // ---------------------------------------------------------------------------
 
 function homePage(items: SiteItem[], baseUrl: string): string {
-  const cheapest = Math.min(...items.map((item) => item.price));
+  const cheapest = [...items].sort((a, b) => a.price - b.price || byPopularity(a, b))[0];
   const top = [...items].sort(byPopularity)[0];
 
-  // A home é a vitrine. Nada de hero de vitrine com painel de números: o título
-  // diz o que é e a grade começa logo abaixo, dentro da primeira tela.
+  // Página dupla de catálogo: a capa em azul, o achado mais barato em destaque
+  // no rosa. No celular o destaque some e a grade sobe para a primeira tela.
   const body = `
-  <section class="hero shell" aria-labelledby="hero-titulo">
-    <h1 class="hero__title" id="hero-titulo">
-      <span class="line"><span>Achadinhos que</span></span>
-      <span class="line"><span>valem <em>o clique.</em></span></span>
-    </h1>
-    <p class="hero__lead">Casa, cozinha e organização na Shopee, com nota alta e a partir de ${brl(cheapest)}. A gente separa, você compra direto na loja.</p>
+  <section class="spread" aria-labelledby="capa-titulo">
+    <div class="spread__cover">
+      <h1 id="capa-titulo">O catálogo dos achados <span class="hand">baratinhos</span></h1>
+      <p>Coisas úteis da Shopee a partir de ${brl(cheapest.price)}, escolhidas todo dia.</p>
+    </div>
+    <a class="spread__feature" href="${cheapest.path}" aria-label="${esc(`${cheapest.title}, ${brl(cheapest.price)}`)}">
+      <span class="spread__photo">${img(cheapest, { alt: '', eager: true })}</span>
+      ${board(cheapest, 'hero', `<span class="board__meta">${metaLine(cheapest)}</span>`)}
+    </a>
   </section>
 
-  ${catalog(items, items, null)}
-
+  ${catalog(items, items, null, 'Saindo mais <span class="hand">hoje</span>')}
+  ${editionEnd(false)}
   ${howItWorks()}
 `;
 
   return layout(
     {
-      title: `${BRAND} · Achadinhos da Shopee com nota alta e preço baixo`,
-      description: `${items.length} achados de casa, cozinha e organização na Shopee, a partir de ${brl(cheapest)}. Preços conferidos e links diretos para a loja.`,
+      title: `${BRAND} · O catálogo dos achados baratinhos da Shopee`,
+      description: `${items.length} achados úteis da Shopee a partir de ${brl(cheapest.price)}, escolhidos todo dia. Preço com data da consulta e link direto para a loja.`,
       canonical: `${baseUrl}${SITE_PATH}/`,
       image: top?.pinImage ?? top?.fallback ?? null,
     },
@@ -497,12 +503,15 @@ function homePage(items: SiteItem[], baseUrl: string): string {
 function categoryPage(items: SiteItem[], category: Category, baseUrl: string): string {
   const shown = items.filter((item) => item.category.slug === category.slug);
   const body = `
-  <section class="hero hero--cat shell">
-    <nav class="crumbs" aria-label="Você está em"><a href="${SITE_PATH}/">Início</a><span aria-hidden="true">/</span><span aria-current="page">${esc(category.name)}</span></nav>
-    <h1 class="hero__title">${esc(category.name)}</h1>
-    <p class="hero__lead">${esc(category.blurb)}</p>
+  <section class="spread spread--cat" aria-labelledby="capa-titulo">
+    <div class="spread__cover">
+      <nav class="crumbs" aria-label="Você está em"><a href="${SITE_PATH}/">Início</a> / <span aria-current="page">${esc(category.name)}</span></nav>
+      <h1 id="capa-titulo">${esc(category.name)}</h1>
+      <p>${esc(category.blurb)}</p>
+    </div>
   </section>
-  ${catalog(items, shown, category.slug)}
+  ${catalog(items, shown, category.slug, `Mais vendidos da <span class="hand">prateleira</span>`)}
+  ${editionEnd(true)}
 `;
   return layout(
     {
@@ -520,40 +529,46 @@ function productPage(item: SiteItem, items: SiteItem[], baseUrl: string): string
   const related = items
     .filter((other) => other.id !== item.id && other.category.slug === item.category.slug)
     .sort(byPopularity)
-    .slice(0, 10);
-  const fill = related.length < 4
-    ? items.filter((other) => other.id !== item.id && !related.includes(other)).sort(byPopularity).slice(0, 8 - related.length)
-    : [];
+    .slice(0, 4);
+  const fill = items
+    .filter((other) => other.id !== item.id && !related.includes(other))
+    .sort(byPopularity)
+    .slice(0, 4 - related.length);
+  const more = [...related, ...fill];
 
   const body = `
-  <article class="product shell">
-    <nav class="crumbs" aria-label="Você está em">
-      <a href="${SITE_PATH}/">Início</a><span aria-hidden="true">/</span><a href="${SITE_PATH}/c/${item.category.slug}/">${esc(item.category.name)}</a>
-    </nav>
-    <div class="product__grid">
-      <figure class="product__media">
-        ${img(item, { alt: item.title, eager: true })}
-      </figure>
-      <div class="product__info">
-        <h1 class="product__title">${esc(item.title)}</h1>
-        ${meta(item)}
-        ${tag(item, 'big')}
-        ${ctaButton(item, 'btn--cta btn--xl')}
-        <p class="product__note">Preço visto em ${item.checkedAt}. Pode ter mudado na Shopee.</p>
-        <div class="product__desc">
-          <p>${esc(item.description)}</p>
-          ${item.shop ? `<p class="product__shop">Vendido por ${esc(item.shop)}</p>` : ''}
-        </div>
-      </div>
+  <article class="product">
+    <figure class="product__media">
+      <span class="product__photo">${img(item, { alt: item.title, eager: true })}</span>
+    </figure>
+    <div class="product__info">
+      <nav class="crumbs" aria-label="Você está em">
+        <a href="${SITE_PATH}/">Início</a> / <a href="${SITE_PATH}/c/${item.category.slug}/">${esc(item.category.name)}</a>
+      </nav>
+      <h1 class="product__title">${esc(item.title)}</h1>
+      <p class="product__meta">${metaLine(item)}</p>
+      ${board(item, 'big')}
+      ${ctaButton(item, 'btn--blue btn--xl')}
+      <p class="product__note">Preço visto em ${item.checkedAt}. Pode ter mudado na Shopee.</p>
+      <dl class="facts">
+        ${item.shop ? `<div><dt>Loja</dt><dd>${esc(item.shop)}</dd></div>` : ''}
+        <div><dt>Prateleira</dt><dd><a href="${SITE_PATH}/c/${item.category.slug}/">${esc(item.category.name)}</a></dd></div>
+      </dl>
+      <p class="product__desc">${esc(item.description)}</p>
     </div>
   </article>
 
   <div class="buybar" data-buybar>
-    <p class="buybar__price">${priceHtml(item.price)}</p>
-    ${ctaButton(item, 'btn--cta')}
+    <p class="buybar__price"><small>R$</small> ${brlNumber.format(item.price)}</p>
+    ${ctaButton(item, 'btn--blue')}
   </div>
 
-  ${rail([...related, ...fill], related.length >= 4 ? `Mais de<br>${esc(item.category.name.toLowerCase())}` : 'Você também<br>vai gostar', 'relacionados-titulo')}
+  ${more.length ? `<section class="catalog catalog--more" aria-labelledby="junto-titulo">
+    <div class="catalog__head"><h2 class="catalog__title" id="junto-titulo">Leva <span class="hand">junto</span></h2></div>
+    <div class="grid">
+      ${more.map((other) => cell(other)).join('\n      ')}
+    </div>
+  </section>` : ''}
 `;
 
   return layout(
@@ -573,8 +588,8 @@ function productPage(item: SiteItem, items: SiteItem[], baseUrl: string): string
 function privacyPage(baseUrl: string): string {
   const updated = new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' });
   const body = `
-  <section class="prose shell">
-    <h1 class="t-h1">Privacidade</h1>
+  <section class="prose">
+    <h1>Privacidade</h1>
     <p class="prose__date">Atualizada em ${updated}.</p>
     <h2>O que coletamos</h2>
     <p>Nada. O ${BRAND} não pede cadastro, não usa cookies próprios e não tem ferramenta de rastreamento ou análise de visitas.</p>

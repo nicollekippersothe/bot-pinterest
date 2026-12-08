@@ -13,18 +13,16 @@ import { logger } from '../utils/logger.js';
  *
  * 1. Corta a borda branca sobrando em volta do produto.
  * 2. Centraliza num quadrado com respiro igual para todas.
- * 3. Multiplica pela cor do papel do site: o branco vira o creme da página e o
- *    resto da foto fica praticamente igual. Produto em fundo branco passa a
- *    parecer fotografado no mesmo estúdio que os outros.
- * 4. Salva em WebP, que pesa bem menos que o JPEG original.
+ * 3. Salva em WebP, que pesa bem menos que o JPEG original.
+
+A foto vai numa moldura branca sobre um bloco de cor (o catálogo), então o
+fundo fica branco puro: qualquer tom aqui tingiria a moldura.
  *
  * Foto que não baixa não derruba nada: a vitrine cai para a URL da Shopee.
  */
 
 const SIZE = 720;
 const PADDING = 0.07;
-/** Mesmo `--card` do site.css. */
-const PAPER = { r: 248, g: 245, b: 239 };
 
 export async function treatProductPhoto(sourceUrl: string, outFile: string): Promise<boolean> {
   if (fs.existsSync(outFile)) return true;
@@ -66,16 +64,8 @@ export async function treatProductPhoto(sourceUrl: string, outFile: string): Pro
       create: { width: SIZE, height: SIZE, channels: 3, background: '#ffffff' },
     }).composite([{ input: fitted, gravity: 'center' }]);
 
-    const paper = await sharp({
-      create: { width: SIZE, height: SIZE, channels: 3, background: PAPER },
-    }).png().toBuffer();
-
-    const base = await canvas.png().toBuffer();
     fs.mkdirSync(path.dirname(outFile), { recursive: true });
-    await sharp(base)
-      .composite([{ input: paper, blend: 'multiply' }])
-      .webp({ quality: 80, effort: 5 })
-      .toFile(outFile);
+    await canvas.webp({ quality: 80, effort: 5 }).toFile(outFile);
     return true;
   } catch (error) {
     logger.warn(`Falha ao tratar a foto ${sourceUrl}: ${(error as Error).message}`);

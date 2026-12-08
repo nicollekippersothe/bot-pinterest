@@ -169,17 +169,21 @@ e `sitemap.xml`. Roda no workflow diário logo depois do feed (`npm run engine:s
   (`img/`), com a da Shopee e depois o pin como reserva se ela falhar.
 - Links de compra levam `rel="sponsored"`; a divulgação de afiliado aparece no topo
   de toda página e o preço mostra a data em que foi consultado.
-- Fontes servidas do próprio site (Instrument Serif e Instrument Sans, licença OFL).
+- Fontes servidas do próprio site (Familjen Grotesk e Gochi Hand, licença OFL).
 - Fotos tratadas por `processor/photo.ts` (sharp): corta a borda branca, centraliza com
-  respiro, funde com a cor do papel (multiply) e grava WebP 720px em `img/<id>.webp`.
-  O cache só é refeito para produto novo; foto de produto que saiu é apagada.
-- Catálogo com busca sem acento, ordenação (em alta, novidades, menor preço), estado
-  vazio e fim de lista. Tudo funciona sem JS, que só acrescenta filtro e ordenação.
-- Regras de design seguidas: Impeccable (sem rótulo acima de título, sem bloco de
-  métricas, ícones em SVG, um único movimento de entrada), UI/UX Pro Max (alvos de
-  44px, base 16px, chips que quebram linha) e Laws of UX (Hick, Fitts, Jakob, Von
-  Restorff, Peak-End). Paleta da marca: papel #F2EDE4, tinta #2A2420, terracota #B4441F
-  só no botão de compra. Contraste de todo texto acima de 4,5:1.
+  respiro em fundo branco e grava WebP 720px em `img/<id>.webp`. O cache só é refeito
+  para produto novo; foto de produto que saiu é apagada. Oferta cuja foto é banner de
+  promoção entra em `BANNER_PHOTOS` (`site.ts`) e fica fora da vitrine.
+- A descrição exibida passa por `stripFiller`, que tira as frases de enchimento do
+  template do copywriter ("Ideal para quem procura...", "Confira a oferta...").
+- Catálogo com índice de categorias fixo ao rolar, busca sem acento, ordenação, estado
+  vazio e fechamento da edição. Tudo funciona sem JS.
+- Visual definido com a skill Impeccable: `PRODUCT.md` (ficha do produto), `DESIGN.md`
+  (sistema visual) e `.impeccable/surfaces/` (contrato da direção). Mundo: catálogo de
+  revendedora com banca de feira. Fundo branco com filetes, azul #2547D0 e rosa
+  #FF8AA8 na capa, células em verde-limão, damasco, azul-céu e rosa, preço escrito à
+  mão em plaquinha kraft com tachinha, toldo azul e amarelo. Antes de mudar o visual,
+  leia esses três arquivos.
 - Sem cookies e sem análise de visitas, como diz a página de privacidade.
 
 ## ⚠️ Notas operacionais
