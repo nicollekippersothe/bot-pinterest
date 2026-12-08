@@ -100,6 +100,11 @@ jobs:
       - name: Publicar o feed
         run: npm run engine:feed
 
+      # Vitrine pública em /achados/, gerada do mesmo banco. Vai no mesmo commit
+      # do feed, então o pin novo já entra no site no mesmo deploy.
+      - name: Gerar a vitrine
+        run: npm run engine:site
+
       - name: Commitar resultado
         run: |
           git config user.name "github-actions[bot]"

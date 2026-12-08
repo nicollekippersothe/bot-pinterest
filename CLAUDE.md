@@ -59,6 +59,7 @@ npm run engine:test   # teste de fumaça das Fases 1-3 e 5 (sem rede)
 npm run engine:cron   # modo agendado (CRON_SCHEDULE), processo longo
 npm run engine:telegram        # valida token/canal e mostra prévia do post
 npm run engine:telegram -- --send  # envia um post de teste ao canal
+npm run engine:site   # gera a vitrine estática em public/achados/
 npm run engine:build  # compila para engine/dist
 npm run engine:start  # roda o build compilado
 
@@ -154,6 +155,22 @@ o botão converte melhor que link solto na legenda.
 
 Uma oferta vira `posted` após o Telegram; quando a Fase 4 entrar, os dois canais
 publicam antes da marcação.
+
+## 🛍️ Vitrine pública (`/achados/`)
+
+`publisher/site.ts` gera HTML estático em `public/achados/` a partir do banco: home,
+uma página por categoria (`c/<slug>/`), uma por produto (`p/<id>-<slug>/`), privacidade
+e `sitemap.xml`. Roda no workflow diário logo depois do feed (`npm run engine:site`).
+
+- Entra o que tem `feed_at` (mesmo critério do Pinterest). As páginas geradas são
+  apagadas e reescritas a cada execução; `assets/` (CSS, JS, fontes) é escrito à mão.
+- Categoria é deduzida do título (`CATEGORIES` em `site.ts`), no máximo seis grupos.
+- A página do produto usa o pin 2:3 como `og:image`; a foto na tela é a da Shopee,
+  com o pin como reserva se ela falhar.
+- Links de compra levam `rel="sponsored"`; a divulgação de afiliado aparece no topo
+  de toda página e o preço mostra a data em que foi consultado.
+- Fontes servidas do próprio site (Instrument Serif/Sans, JetBrains Mono, licença OFL).
+  Sem cookies e sem análise de visitas, como diz a página de privacidade.
 
 ## ⚠️ Notas operacionais
 

@@ -1,0 +1,497 @@
+/* ==========================================================================
+   Achados BR · vitrine
+   Tudo deriva de --body. Nada de px solto fora dos tokens.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('fonts/instrument-serif-400.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('fonts/instrument-serif-400-italic.woff2') format('woff2');
+  font-weight: 400; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('fonts/instrument-sans-var.woff2') format('woff2');
+  font-weight: 400 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('fonts/jetbrains-mono-500.woff2') format('woff2');
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+
+:root {
+  /* Corpo com piso de 15px: quem chega pelo Pinterest está no celular,
+     e texto abaixo disso vira esforço de leitura. */
+  --body: clamp(15px, 0.35vw + 13.5px, 18px);
+
+  --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Paleta herdada da página de privacidade do Achados BR, com contraste corrigido. */
+  --paper:   #F2EDE4;
+  --paper-2: #EAE3D7;  /* fundo da foto e superfícies */
+  --card:    #F8F5EF;
+  --ink:     #2A2420;
+  --ink-2:   #4A413A;
+  --muted:   #6F6358;  /* 5,0:1 sobre --paper */
+  --line:    #D6CBB9;
+  --sage:    #5E6F53;  /* rótulo de categoria, 5,2:1 */
+  /* Acento único: só no botão de compra. Se aparece em outro lugar, perde a função. */
+  --accent:  #B4441F;
+  --accent-ink: #FBF8F3;
+  --accent-hover: #963615;
+
+  --gutter: max(2.1vw, 16px);
+  --radius: 0.35em;
+
+  --ease: cubic-bezier(0.625, 0.05, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 4.5em; }
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--body);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+h1, h2, h3, p, dl, dd, figure { margin: 0; }
+em { font-style: italic; }
+::selection { background: var(--ink); color: var(--paper); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+
+.sr { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip {
+  position: absolute; left: var(--gutter); top: -10em; z-index: 50;
+  background: var(--ink); color: var(--paper); padding: 0.7em 1em; border-radius: var(--radius);
+}
+.skip:focus { top: 0.6em; }
+
+/* --------------------------------------------------------------------------
+   Escala tipográfica (em sobre --body)
+   -------------------------------------------------------------------------- */
+.t-label {
+  font-family: var(--mono); font-size: 0.6875em; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.3;
+  color: var(--muted);
+}
+.t-lead    { font-size: 1.25em; line-height: 1.25; letter-spacing: -0.02em; color: var(--ink-2); }
+.t-h3      { font-family: var(--serif); font-weight: 400; font-size: 2.75em; line-height: 0.95; letter-spacing: -0.02em; }
+.t-h2      { font-family: var(--serif); font-weight: 400; font-size: 5em;    line-height: 0.92; letter-spacing: -0.03em; }
+.t-h1      { font-family: var(--serif); font-weight: 400; font-size: 7em;    line-height: 0.92; letter-spacing: -0.035em; }
+.t-display { font-family: var(--serif); font-weight: 400; font-size: 8.5em;  line-height: 0.88; letter-spacing: -0.04em; }
+.t-h2 em, .t-h1 em, .t-display em { color: var(--accent); }
+
+@media (max-width: 720px) {
+  .t-display { font-size: 3.9em; }
+  .t-h1 { font-size: 3.4em; }
+  .t-h2 { font-size: 2.9em; }
+  .t-h3 { font-size: 2em; }
+  .t-lead { font-size: 1.12em; }
+}
+
+/* --------------------------------------------------------------------------
+   Espaço
+   -------------------------------------------------------------------------- */
+.shell { width: calc(100% - var(--gutter) * 2); max-width: 1680px; margin-inline: auto; }
+.narrow { max-width: 38ch; }
+.bleed { width: 100%; }
+.section { padding-block: 7em; }
+.block { display: flex; flex-direction: column; gap: 1.1em; }
+.block--row { flex-direction: row; justify-content: space-between; align-items: flex-end; gap: 2em; }
+@media (max-width: 720px) { .section { padding-block: 4.5em; } }
+
+/* --------------------------------------------------------------------------
+   Topo
+   -------------------------------------------------------------------------- */
+.disclosure {
+  margin: 0; padding: 0.75em var(--gutter);
+  text-align: center; text-transform: none; letter-spacing: 0;
+  font-size: 0.75em; color: var(--ink-2);
+  border-bottom: 1px solid var(--line);
+}
+.site-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-block: 1.2em;
+}
+.wordmark {
+  font-family: var(--serif); font-size: 1.75em; line-height: 1;
+  letter-spacing: -0.03em; text-decoration: none;
+}
+.wordmark em { font-family: var(--mono); font-style: normal; font-size: 0.36em; letter-spacing: 0.04em; margin-left: 0.3em; vertical-align: 0.9em; color: var(--muted); }
+.site-nav { display: flex; gap: 0.4em; }
+.site-nav a {
+  text-decoration: none; font-size: 0.9em; font-weight: 500;
+  padding: 0.6em 0.9em; border-radius: 999px;
+  transition: background-color 0.4s var(--ease-out);
+}
+.site-nav a:hover { background: var(--paper-2); }
+
+/* --------------------------------------------------------------------------
+   Botões. Altura mínima de 48px: alvo de toque confortável (lei de Fitts).
+   -------------------------------------------------------------------------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.45em;
+  min-height: 48px; padding: 0.75em 1.35em;
+  border-radius: 999px; border: 1px solid transparent;
+  font-family: var(--sans); font-size: 0.95em; font-weight: 600; letter-spacing: -0.01em;
+  text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: background-color 0.4s var(--ease-out), color 0.4s var(--ease-out), border-color 0.4s var(--ease-out), transform 0.4s var(--ease-out);
+}
+.btn:active { transform: scale(0.97); }
+.btn--cta { background: var(--accent); color: var(--accent-ink); }
+.btn--cta:hover { background: var(--accent-hover); }
+.btn--ink { background: var(--ink); color: var(--paper); }
+/* Botão do card: mesmo alvo grande, sem disputar atenção com 40 vizinhos.
+   O laranja aparece no hover e na página do produto, onde é a única ação. */
+.btn--soft { background: var(--paper-2); color: var(--ink); }
+.btn--soft:hover, .card:hover .btn--soft { background: var(--accent); color: var(--accent-ink); }
+.btn--ink:hover { background: #14110F; }
+.btn--ghost { border-color: var(--line); color: var(--ink); }
+.btn--ghost:hover { border-color: var(--ink); }
+.btn--xl { min-height: 56px; font-size: 1.05em; padding-inline: 2em; }
+.btn__arrow { display: inline-block; transition: transform 0.4s var(--ease-out); }
+.btn:hover .btn__arrow { transform: translate(2px, -2px); }
+
+/* --------------------------------------------------------------------------
+   Hero
+   -------------------------------------------------------------------------- */
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 3em; align-items: center;
+  padding-block: 4em 6em;
+}
+.hero__text { gap: 1.6em; }
+.hero__title { display: flex; flex-direction: column; }
+.hero__title .line { display: block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+.hero__title .line > span { display: block; }
+.hero__lead { max-width: 30ch; }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 0.6em; }
+
+.stats {
+  display: grid; grid-template-columns: repeat(3, auto); justify-content: start;
+  gap: 0 2.5em; padding-top: 1.4em; border-top: 1px solid var(--line);
+  max-width: 34em;
+}
+.stats dd { font-family: var(--serif); font-size: 2.2em; line-height: 1; letter-spacing: -0.02em; margin-top: 0.15em; }
+.stats small { font-size: 0.45em; color: var(--muted); margin-left: 0.1em; }
+
+.hero__stack { position: relative; aspect-ratio: 4 / 5; }
+.hero__pin {
+  position: absolute; width: 62%;
+  background: var(--card); padding: 0.55em 0.55em 2.6em;
+  border-radius: 0.2em; box-shadow: 0 1px 0 var(--line), 0 1.5em 3em -1.5em #2a242040;
+  text-decoration: none;
+  transition: transform 0.6s var(--ease-out);
+}
+.hero__pin img { aspect-ratio: 1; object-fit: cover; width: 100%; background: var(--paper-2); }
+.hero__pin--1 { left: 4%;  top: 6%;  rotate: -5deg; z-index: 2; }
+.hero__pin--2 { right: 3%; top: 0;   rotate: 4deg;  z-index: 1; }
+.hero__pin--3 { left: 26%; bottom: 0; rotate: 1.5deg; z-index: 3; }
+.hero__pin:hover { transform: translateY(-0.5em); }
+.hero__tag {
+  position: absolute; left: 0.8em; bottom: 0.7em;
+  font-family: var(--mono); font-size: 0.8em; font-weight: 500;
+}
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; padding-block: 2em 3em; gap: 2.5em; }
+  .hero__stack { aspect-ratio: 5 / 4; max-width: 30em; width: 100%; }
+  .hero__pin { width: 46%; }
+  .hero__pin--1 { left: 0; top: 8%; }
+  .hero__pin--2 { right: 2%; top: 0; }
+  .hero__pin--3 { left: 28%; bottom: 0; }
+}
+@media (max-width: 720px) {
+  /* No celular a foto empilhada empurrava o primeiro produto para a quinta rolagem.
+     Aqui o trilho logo abaixo já cumpre esse papel. */
+  .hero__stack { display: none; }
+  .hero { padding-block: 1.5em 2.5em; }
+  .stats { gap: 0 1.6em; }
+  .stats dd { font-size: 1.7em; }
+}
+
+/* --------------------------------------------------------------------------
+   Marquee
+   -------------------------------------------------------------------------- */
+.marquee {
+  overflow: hidden; white-space: nowrap;
+  border-block: 1px solid var(--line);
+  padding-block: 0.9em;
+}
+.marquee__track {
+  display: inline-flex; align-items: center;
+  font-family: var(--serif); font-style: italic; font-size: 2.4em; line-height: 1;
+  letter-spacing: -0.02em; color: var(--ink-2);
+  animation: marquee 42s linear infinite;
+  will-change: transform;
+}
+.marquee__track > span { padding-inline: 0.45em; }
+.marquee__dot { font-style: normal; font-size: 0.55em; color: var(--accent); }
+.marquee:hover .marquee__track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@media (max-width: 720px) { .marquee__track { font-size: 1.7em; } }
+
+/* --------------------------------------------------------------------------
+   Card de produto
+   Três blocos e nada mais: o que é, quanto custa, onde comprar.
+   -------------------------------------------------------------------------- */
+.card {
+  display: flex; flex-direction: column;
+  background: var(--card);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #2a24200f;
+  transition: box-shadow 0.4s var(--ease-out), transform 0.4s var(--ease-out);
+}
+.card:hover { box-shadow: 0 0 0 1px #2a242022, 0 1.2em 2.4em -1.4em #2a242040; transform: translateY(-3px); }
+.card__media { display: block; aspect-ratio: 1; background: var(--paper-2); overflow: hidden; }
+.card__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease-out); }
+.card:hover .card__media img { transform: scale(1.04); }
+.card__body { display: flex; flex-direction: column; gap: 0.45em; padding: 0.9em 0.9em 1em; flex: 1; }
+.card__cat { color: var(--sage); }
+.card__title { font-size: 0.95em; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; }
+.card__title a {
+  text-decoration: none;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  min-height: 2.6em;
+}
+.card__title a::after { content: ''; }
+.card__title a:hover { text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+.card__meta { font-size: 0.8em; color: var(--muted); }
+.rating { position: relative; color: var(--ink-2); font-weight: 600; }
+.rating > span:first-child { color: #B98516; }
+.card .price { margin-top: auto; padding-top: 0.3em; }
+.card .btn { width: 100%; margin-top: 0.4em; }
+
+.price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.2em 0.5em; }
+.price__now { font-family: var(--serif); font-size: 1.75em; line-height: 1; letter-spacing: -0.02em; }
+.price__old { color: var(--muted); font-size: 0.85em; }
+.price__off { font-family: var(--mono); font-size: 0.75em; font-weight: 500; color: var(--sage); }
+.price--big .price__now { font-size: 3.6em; }
+
+@media (max-width: 720px) {
+  .card__body { padding: 0.75em 0.7em 0.8em; }
+  .card__title { font-size: 0.88em; }
+  .price__now { font-size: 1.5em; }
+  .card .btn { font-size: 0.85em; padding-inline: 0.6em; }
+}
+
+/* --------------------------------------------------------------------------
+   Catálogo
+   -------------------------------------------------------------------------- */
+.catalog { padding-top: 2em; }
+.toolbar {
+  position: sticky; top: 0; z-index: 10;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  margin-block: 2.2em 1.6em;
+}
+.toolbar__inner { display: flex; align-items: center; justify-content: space-between; gap: 1em; padding-block: 0.7em; }
+.chips {
+  display: flex; gap: 0.4em; overflow-x: auto; scrollbar-width: none;
+  margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter);
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent 100%);
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; display: inline-flex; align-items: center; gap: 0.45em;
+  min-height: 40px; padding: 0.45em 0.95em;
+  border: 1px solid var(--line); border-radius: 999px;
+  font-size: 0.85em; font-weight: 500; text-decoration: none; white-space: nowrap;
+  transition: background-color 0.4s var(--ease-out), border-color 0.4s var(--ease-out), color 0.4s var(--ease-out);
+}
+.chip span { font-family: var(--mono); font-size: 0.8em; color: var(--muted); }
+.chip:hover { border-color: var(--ink); }
+.chip.is-active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.chip.is-active span { color: #F2EDE4a0; }
+
+.sort { flex: none; display: flex; align-items: center; gap: 0.6em; }
+.sort select {
+  appearance: none; -webkit-appearance: none;
+  font: inherit; font-size: 0.85em; font-weight: 500; color: var(--ink);
+  min-height: 40px; padding: 0.4em 2.2em 0.4em 0.95em;
+  border: 1px solid var(--line); border-radius: 999px; cursor: pointer;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='m1 1 4 4 4-4' stroke='%232A2420' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 0.95em center;
+}
+html:not(.js) .sort { display: none; }
+
+.grid {
+  display: grid; gap: 1.1em;
+  grid-template-columns: repeat(auto-fill, minmax(min(15.5em, 100%), 1fr));
+}
+@media (max-width: 720px) {
+  .toolbar__inner { gap: 0.5em; padding-block: 0.55em; }
+  .chips { flex: 1; min-width: 0; margin-right: 0; padding-right: 0.5em; }
+  .sort .t-label { display: none; }
+  .sort select { padding-right: 1.9em; background-position: right 0.75em center; }
+  /* Duas colunas no celular: o padrão de loja que todo mundo já conhece (lei de Jakob). */
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6em; }
+}
+
+/* --------------------------------------------------------------------------
+   Trilho com peek: o card cortado na borda avisa que tem mais.
+   -------------------------------------------------------------------------- */
+.section--rail { overflow-x: clip; }
+.section--rail .block--row { margin-bottom: 2em; }
+.rail-hint { padding-bottom: 0.6em; }
+.rail {
+  display: flex; gap: 1.1em;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter);
+  padding-inline: var(--gutter); padding-bottom: 0.6em;
+  scrollbar-width: none; cursor: grab;
+}
+.rail::-webkit-scrollbar { display: none; }
+.rail.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+.rail.is-dragging .card { pointer-events: none; }
+.rail .card { flex: 0 0 clamp(200px, 19vw, 300px); scroll-snap-align: start; }
+@media (max-width: 720px) {
+  .rail { gap: 0.6em; }
+  .rail .card { flex-basis: 43vw; }
+  .rail-hint { display: none; }
+}
+
+/* --------------------------------------------------------------------------
+   Transparência
+   -------------------------------------------------------------------------- */
+.how { border-top: 1px solid var(--line); }
+.how__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3em; align-items: start; }
+.how__text { display: flex; flex-direction: column; gap: 1em; max-width: 38em; color: var(--ink-2); }
+.how__text .t-lead { color: var(--ink); }
+@media (max-width: 900px) { .how__grid { grid-template-columns: 1fr; gap: 2em; } }
+
+/* --------------------------------------------------------------------------
+   Categoria, produto e texto
+   -------------------------------------------------------------------------- */
+.crumbs { display: flex; gap: 0.5em; flex-wrap: wrap; }
+.crumbs a { text-decoration: none; }
+.crumbs a:hover { color: var(--ink); text-decoration: underline; }
+.cat-hero { padding-block: 3em 0; gap: 1.4em; }
+
+.product { padding-block: 1.5em 5em; }
+.product .crumbs { margin-bottom: 1.6em; }
+.product__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 4em; align-items: start; }
+.product__media {
+  position: sticky; top: 1.5em;
+  aspect-ratio: 1; background: var(--paper-2);
+  border-radius: var(--radius); overflow: hidden;
+}
+.product__media img { width: 100%; height: 100%; object-fit: cover; }
+.product__info { gap: 1.2em; padding-top: 1em; max-width: 34em; }
+.product__title { font-family: var(--serif); font-weight: 400; font-size: 2.6em; line-height: 1; letter-spacing: -0.025em; }
+.product__info .card__meta { font-size: 0.95em; }
+.product__info .btn--xl { align-self: flex-start; }
+.product__note { text-transform: none; letter-spacing: 0; font-size: 0.75em; }
+.product__desc { display: flex; flex-direction: column; gap: 1em; margin-top: 0.8em; padding-top: 1.4em; border-top: 1px solid var(--line); color: var(--ink-2); max-width: 60ch; }
+.product__shop .t-label { margin-right: 0.4em; }
+
+.buybar { display: none; }
+
+@media (max-width: 900px) {
+  .product__grid { grid-template-columns: 1fr; gap: 1.6em; }
+  .product__media { position: static; }
+  .product__title { font-size: 2em; }
+  .price--big .price__now { font-size: 2.8em; }
+}
+@media (max-width: 720px) {
+  /* Botão de compra sempre ao alcance do polegar. */
+  .page-product { padding-bottom: calc(5.5em + env(safe-area-inset-bottom)); }
+  .buybar {
+    position: fixed; inset: auto 0 0 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 1em;
+    padding: 0.7em var(--gutter) calc(0.7em + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line);
+    transform: translateY(110%);
+    transition: transform 0.6s var(--ease);
+  }
+  .buybar.is-on { transform: none; }
+  html:not(.js) .buybar, .buybar.is-static { transform: none; }
+  .disclosure { font-family: var(--sans); font-size: 0.72em; padding-block: 0.6em; }
+  .site-header { padding-block: 0.8em; }
+  /* Quem chega do Pinterest precisa ver foto, preço e botão sem rolar. */
+  .product { padding-top: 0.5em; }
+  .product .crumbs { margin-bottom: 0.9em; }
+  .product__media { aspect-ratio: auto; height: 44vh; max-height: 22em; background: var(--card); }
+  .product__media img { object-fit: contain; }
+  .product__info { padding-top: 0; gap: 0.9em; }
+  .product__info > .t-label { display: none; }
+  .product__title { font-size: 1.75em; }
+  .product__info .btn--xl { align-self: stretch; }
+  .buybar__price { font-family: var(--serif); font-size: 1.7em; line-height: 1; }
+  .buybar .btn { flex: 0 1 auto; min-width: 0; padding-inline: 1.6em; }
+}
+
+.prose { padding-block: 3em 6em; max-width: 44em; display: flex; flex-direction: column; gap: 1em; }
+.prose h1 { margin-bottom: 0.4em; }
+.prose h2 { font-family: var(--serif); font-weight: 400; font-size: 1.9em; letter-spacing: -0.02em; margin-top: 1em; }
+.prose p { color: var(--ink-2); max-width: 62ch; }
+
+/* --------------------------------------------------------------------------
+   Rodapé
+   -------------------------------------------------------------------------- */
+.site-footer { background: var(--ink); color: var(--paper); padding-block: 5em 2em; margin-top: 2em; }
+.site-footer .t-label { color: #F2EDE48c; }
+.footer-grid { display: grid; gap: 3em; }
+.footer-mark { font-family: var(--serif); font-size: clamp(4.5em, 15vw, 16em); line-height: 0.8; letter-spacing: -0.05em; }
+.footer-mark em { font-family: var(--mono); font-style: normal; font-size: 0.12em; letter-spacing: 0.04em; vertical-align: 5em; margin-left: 0.4em; color: #F2EDE48c; }
+.footer-cols { display: flex; gap: 4em; flex-wrap: wrap; }
+.footer-cols div { display: flex; flex-direction: column; gap: 0.5em; }
+.footer-cols a { text-decoration: none; font-size: 1.1em; }
+.footer-cols a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.footer-note { border-top: 1px solid #F2EDE426; padding-top: 1.4em; }
+.site-footer :focus-visible { outline-color: var(--paper); }
+
+/* --------------------------------------------------------------------------
+   Movimento. Só transform e opacity. Sem JS, tudo aparece.
+   -------------------------------------------------------------------------- */
+.js [data-reveal] { opacity: 0; transform: translateY(48px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
+.js [data-reveal].is-in { opacity: 1; transform: none; }
+
+.js .grid .card, .js .rail .card { opacity: 0; transform: translateY(40px); }
+.js .grid .card.is-in, .js .rail .card.is-in {
+  opacity: 1; transform: none;
+  transition: opacity 0.8s var(--ease) calc(var(--i, 0) * 0.06s), transform 0.8s var(--ease) calc(var(--i, 0) * 0.06s), box-shadow 0.4s var(--ease-out);
+}
+.js .grid .card.is-in:hover, .js .rail .card.is-in:hover { transform: translateY(-3px); transition-delay: 0s; }
+
+.js .hero__title .line > span { transform: translateY(110%); }
+.js .hero__label, .js .hero__lead, .js .hero__actions, .js .stats { opacity: 0; transform: translateY(24px); }
+.js .hero__pin { opacity: 0; translate: 0 60px; }
+.is-loaded .hero__title .line > span { transform: none; transition: transform 0.8s var(--ease); }
+.is-loaded .hero__title .line:nth-child(2) > span { transition-delay: 0.08s; }
+.is-loaded .hero__title .line:nth-child(3) > span { transition-delay: 0.16s; }
+.is-loaded .hero__label { opacity: 1; transform: none; transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
+.is-loaded .hero__lead { opacity: 1; transform: none; transition: opacity 0.6s var(--ease) 0.35s, transform 0.6s var(--ease) 0.35s; }
+.is-loaded .hero__actions { opacity: 1; transform: none; transition: opacity 0.6s var(--ease) 0.45s, transform 0.6s var(--ease) 0.45s; }
+.is-loaded .stats { opacity: 1; transform: none; transition: opacity 0.6s var(--ease) 0.55s, transform 0.6s var(--ease) 0.55s; }
+.is-loaded .hero__pin { opacity: 1; translate: 0 0; transition: opacity 0.8s var(--ease), translate 1.2s var(--ease), transform 0.6s var(--ease-out); }
+.is-loaded .hero__pin--1 { transition-delay: 0.2s, 0.2s, 0s; }
+.is-loaded .hero__pin--2 { transition-delay: 0.3s, 0.3s, 0s; }
+.is-loaded .hero__pin--3 { transition-delay: 0.4s, 0.4s, 0s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+  html { scroll-behavior: auto; }
+  .js [data-reveal], .js .grid .card, .js .rail .card, .js .hero__title .line > span,
+  .js .hero__label, .js .hero__lead, .js .hero__actions, .js .stats, .js .hero__pin { opacity: 1 !important; transform: none !important; translate: none !important; }
+  .marquee__track { animation: none; }
+}
