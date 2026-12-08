@@ -66,7 +66,8 @@ export const config = {
   miner: {
     source: (process.env.MINER_SOURCE ?? 'mock') as MinerSource,
     /** Palavras-chave usadas na busca, separadas por vírgula. */
-    keywords: (process.env.MINER_KEYWORDS ?? 'organizador de cozinha,utensílios de cozinha,decoração para casa')
+    keywords: (process.env.MINER_KEYWORDS ??
+      'organizador de cozinha,utensílios de cozinha,decoração para casa,organizador de armário,organizador de banheiro,potes herméticos,panos de limpeza,utilidades domésticas,gadgets de cozinha,decoração de sala')
       .split(',')
       .map((k) => k.trim())
       .filter(Boolean),
@@ -81,10 +82,22 @@ export const config = {
     appId: process.env.AFFILIATE_APP_ID ?? '',
     secret: process.env.AFFILIATE_SECRET ?? '',
     /** Páginas (de 40 produtos) lidas por palavra-chave. */
-    pages: asInt(process.env.AFFILIATE_PAGES, 3),
+    pages: asInt(process.env.AFFILIATE_PAGES, 2),
+    /** Ordenações da API: 1 relevância, 2 mais vendidos, 5 maior comissão. Misturar evita ficar só no topo de comissão. */
+    sorts: (process.env.AFFILIATE_SORTS ?? '2,1,5')
+      .split(',')
+      .map((v) => Number(v.trim()))
+      .filter((v) => Number.isInteger(v) && v > 0),
     /** Comissão mínima (%). */
-    minCommission: asInt(process.env.AFFILIATE_MIN_COMMISSION, 8),
+    minCommission: asInt(process.env.AFFILIATE_MIN_COMMISSION, 5),
     minSales: asInt(process.env.AFFILIATE_MIN_SALES, 100),
+    /** Teto de preço em R$: "achadinho" é compra por impulso. Sem teto, a comissão em reais favorece móveis caros. */
+    maxPrice: Number(process.env.AFFILIATE_MAX_PRICE ?? 150),
+    /** Palavras de produtos fora do nicho (casa e cozinha). `*` no fim aceita variações (automotiv* = automotivo, automotiva). */
+    blockTerms: (process.env.AFFILIATE_BLOCK_TERMS ?? 'automotiv*,veicular,pneu,pneus,moto,motos,carro,carros')
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean),
     minRating: Number(process.env.AFFILIATE_MIN_RATING ?? 4.5),
   },
 
