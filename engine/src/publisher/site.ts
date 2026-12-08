@@ -610,7 +610,7 @@ function homePage(items: SiteItem[], baseUrl: string): string {
     {
       title: `${BRAND} · O catálogo dos achados baratinhos da Shopee`,
       description: `${items.length} achados úteis da Shopee a partir de ${brl(cheapest.price)}, escolhidos todo dia. Preço com data da consulta e link direto para a loja.`,
-      canonical: `${baseUrl}${SITE_PATH}/`,
+      canonical: `${baseUrl}/`,
       image: top?.pinImage ?? top?.fallback ?? null,
     },
     body,
@@ -732,7 +732,7 @@ function privacyPage(baseUrl: string): string {
 
 function sitemap(items: SiteItem[], categories: Category[], collections: Collection[], baseUrl: string): string {
   const urls = [
-    `${SITE_PATH}/`,
+    '/',
     ...categories.map((category) => `${SITE_PATH}/c/${category.slug}/`),
     ...collections.map((collection) => `${SITE_PATH}/c/${collection.slug}/`),
     ...items.map((item) => item.path),
