@@ -128,6 +128,30 @@ export function listByStatus(status: OfferStatus, limit = 20): OfferRow[] {
     .all(status, limit) as OfferRow[];
 }
 
+/**
+ * Próximos produtos do catálogo a virar pin: os mais vendidos, revezando a palavra
+ * de busca para um tema não tomar a semana inteira.
+ */
+export function listNextForPins(limit: number): OfferRow[] {
+  const rows = getDb()
+    .prepare('SELECT * FROM offers WHERE status = ? ORDER BY sold DESC NULLS LAST, rating DESC NULLS LAST')
+    .all(OFFER_STATUS.PENDING) as OfferRow[];
+  const byTerm = new Map<string, OfferRow[]>();
+  for (const row of rows) {
+    const key = row.search_term ?? '';
+    byTerm.set(key, [...(byTerm.get(key) ?? []), row]);
+  }
+  const queues = [...byTerm.values()];
+  const picked: OfferRow[] = [];
+  while (picked.length < limit && queues.some((q) => q.length > 0)) {
+    for (const q of queues) {
+      const next = q.shift();
+      if (next && picked.length < limit) picked.push(next);
+    }
+  }
+  return picked;
+}
+
 export function listRecent(limit = 20): OfferRow[] {
   return getDb()
     .prepare('SELECT * FROM offers ORDER BY created_at DESC LIMIT ?')

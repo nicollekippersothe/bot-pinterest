@@ -378,15 +378,18 @@ async function toSiteItem(offer: OfferRow, baseUrl: string): Promise<SiteItem | 
   };
 }
 
-/** Só entra na vitrine o que já foi liberado no feed: mesmo critério do Pinterest. */
+/**
+ * A vitrine mostra o catálogo inteiro: tudo que passou nos filtros da mineração e
+ * não falhou. O Pinterest vai recebendo esse mesmo catálogo aos poucos.
+ */
 async function loadItems(baseUrl: string): Promise<SiteItem[]> {
   const rows = getDb()
     .prepare(
       `SELECT * FROM offers
-       WHERE status IN (?, ?) AND feed_at IS NOT NULL
-       ORDER BY feed_at DESC`,
+       WHERE status IN (?, ?, ?)
+       ORDER BY COALESCE(feed_at, created_at) DESC`,
     )
-    .all(OFFER_STATUS.PROCESSED, OFFER_STATUS.POSTED) as OfferRow[];
+    .all(OFFER_STATUS.PENDING, OFFER_STATUS.PROCESSED, OFFER_STATUS.POSTED) as OfferRow[];
 
   const items: SiteItem[] = [];
   for (const row of rows) {

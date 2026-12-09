@@ -19,7 +19,7 @@ on:
       batch_size:
         description: 'Quantos pins publicar nesta execução'
         required: false
-        default: '1'
+        default: '3'
       refresh_photos:
         description: 'Reavaliar a foto das ofertas na fila antes de publicar'
         required: false
@@ -47,7 +47,7 @@ jobs:
       ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.ALERT_TELEGRAM_BOT_TOKEN }}
       ALERT_TELEGRAM_CHAT_ID: ${{ secrets.ALERT_TELEGRAM_CHAT_ID }}
       PUBLIC_BASE_URL: https://bot-pinterest.vercel.app
-      PUBLISH_BATCH_SIZE: ${{ github.event.inputs.batch_size || '1' }}
+      PUBLISH_BATCH_SIZE: ${{ github.event.inputs.batch_size || '3' }}
       DATABASE_PATH: storage/affiliate.db
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

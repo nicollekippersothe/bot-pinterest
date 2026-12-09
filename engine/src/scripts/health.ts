@@ -31,7 +31,7 @@ export function buildReport(now = Date.now(), maxDays = Number(process.env.HEALT
   const row = db
     .prepare(
       `SELECT MAX(feed_at) AS last_feed,
-              SUM(CASE WHEN status = 'processed' AND feed_at IS NULL THEN 1 ELSE 0 END) AS queued
+              SUM(CASE WHEN status = 'pending' OR (status = 'processed' AND feed_at IS NULL) THEN 1 ELSE 0 END) AS queued
          FROM offers`,
     )
     .get() as { last_feed: string | null; queued: number | null };

@@ -18,7 +18,13 @@ import { logger } from './utils/logger.js';
 export async function runPipeline(): Promise<void> {
   const started = Date.now();
 
-  const { mined, inserted, duplicates } = await mineAndStore();
+  // Catálogo cheio: a execução diária só transforma estoque em pins.
+  const inStock = countByStatus()[OFFER_STATUS.PENDING] ?? 0;
+  const restock = inStock < config.miner.restockBelow;
+  if (!restock) logger.info(`Catálogo com ${inStock} produtos à espera de pin; sem mineração hoje.`);
+  const { mined, inserted, duplicates } = restock
+    ? await mineAndStore()
+    : { mined: [], inserted: [], duplicates: 0 };
 
   if (inserted.length === 0) {
     logger.info(`Nenhuma oferta nova desta vez (${mined.length} verificadas, ${duplicates} repetidas).`);
@@ -30,7 +36,8 @@ export async function runPipeline(): Promise<void> {
     }
   }
 
-  const processed = await processPending(config.miner.limit);
+  // Só gera copy e pin do que vai sair agora: o resto espera no catálogo.
+  const processed = await processPending(config.publishBatchSize);
   for (const item of processed) {
     logger.info(`✎ ${item.copy.pinTitle} — ${item.copy.hashtags.join(' ')}`);
   }
