@@ -8,15 +8,18 @@
       "maxDuration": 60
     }
   },
-  "redirects": [
+  "routes": [
     {
-      "source": "/",
+      "src": "/",
       "has": [{ "type": "host", "value": "bancadeachadinhos.vercel.app" }],
-      "destination": "/achados/",
-      "permanent": false
-    }
-  ],
-  "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/$1" }
+      "dest": "/achados/index.html"
+    },
+    {
+      "src": "/sitemap.xml",
+      "has": [{ "type": "host", "value": "bancadeachadinhos.vercel.app" }],
+      "dest": "/achados/sitemap.xml"
+    },
+    { "handle": "filesystem" },
+    { "src": "/api/(.*)", "dest": "/api/$1" }
   ]
 }
