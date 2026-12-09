@@ -31,7 +31,7 @@
     };
 
     const apply = () => {
-      const terms = search ? norm(search.value).split(/\s+/).filter(Boolean) : [];
+      const terms = search ? norm(search.value).split(/[\s.]+/).filter((t) => t && t !== 'cod') : [];
       let shown = 0;
       cards.forEach((card) => {
         const hit = terms.every((t) => card.dataset.q.includes(t));
@@ -55,6 +55,14 @@
       apply();
       search.focus();
     });
+  }
+
+  // Voltar à busca: aparece depois de rolar uma tela.
+  const totop = document.querySelector('[data-totop]');
+  if (totop) {
+    const toggle = () => totop.classList.toggle('is-on', scrollY > innerHeight);
+    addEventListener('scroll', toggle, { passive: true });
+    toggle();
   }
 
   // Barra de compra no celular: aparece sempre que o botão principal está fora da tela.

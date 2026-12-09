@@ -195,6 +195,19 @@ button, input, select { font: inherit; color: inherit; }
 .spread__feature:hover .spread__photo { transform: rotate(1deg) scale(1.02); }
 .spread__feature .board { position: absolute; left: var(--gutter); bottom: 3.4vw; padding: 14px 20px 16px; }
 .spread__feature .board b { font-size: clamp(3.4rem, 5.4vw, 5rem); }
+.spread__caption {
+  position: absolute; right: var(--gutter); bottom: 3.4vw; max-width: 15rem;
+  display: grid; gap: 10px; justify-items: end; text-align: right; color: var(--ink);
+}
+.spread__name {
+  font-weight: 600; font-size: 0.95rem; line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.spread__cta { background: var(--paper); }
+.spread__feature:hover .spread__cta { background: var(--yellow); }
+
+/* Voltar à busca: só no celular, depois de rolar uma tela. */
+.totop { display: none; }
 
 .spread--cat { grid-template-columns: 1fr; min-height: 0; }
 .spread--cat .spread__cover { padding-top: 28px; padding-bottom: 36px; }
@@ -373,6 +386,14 @@ button, input, select { font: inherit; color: inherit; }
   .shelves b { font-size: 0.95rem; }
   /* O destaque some no celular: o mesmo produto está na grade, logo abaixo. */
   .spread__feature { display: none; }
+  .totop {
+    display: inline-flex; align-items: center; position: fixed; right: 14px; bottom: 18px; z-index: 20;
+    min-height: 44px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 999px;
+    background: var(--paper); color: var(--ink); font-weight: 600; font-size: 0.85rem; text-decoration: none;
+  }
+  .js .totop { opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .js .totop.is-on { opacity: 1; pointer-events: auto; }
+  .buybar.is-on ~ .totop, .page-product .totop { bottom: 86px; }
 
   .catalog__head { padding: 14px var(--gutter) 10px; gap: 10px 16px; grid-template-columns: 1fr auto; }
   .catalog__title { font-size: 1.6rem; }
@@ -426,6 +447,10 @@ button, input, select { font: inherit; color: inherit; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .board, .btn, .btn .ico, .spread__photo, .buybar { transition: none; }
+  .board, .btn, .btn .ico, .spread__photo, .buybar, .totop { transition: none; }
   .cell:hover .board { transform: rotate(-1.8deg); }
 }
+
+/* Nome completo da Shopee na ficha do produto: ocupa a linha inteira. */
+.facts .facts__wide { grid-column: 1 / -1; border-left: 0; padding-left: 0; border-top: var(--rule); }
+.facts__wide dd { font-size: 0.9rem; color: var(--ink-2); }
