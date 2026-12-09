@@ -24,7 +24,9 @@
     const clear = document.querySelector('[data-clear]');
     const total = cards.length;
     const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+    const original = new Map(cards.map((card, i) => [card, i]));
     const sorters = {
+      mix: (a, b) => original.get(a) - original.get(b),
       popular: (a, b) => b.dataset.sold - a.dataset.sold,
       new: (a, b) => b.dataset.added - a.dataset.added,
       price: (a, b) => a.dataset.price - b.dataset.price,
@@ -47,7 +49,7 @@
     };
 
     select?.addEventListener('change', () => {
-      [...cards].sort(sorters[select.value] || sorters.popular).forEach((card) => grid.appendChild(card));
+      [...cards].sort(sorters[select.value] || sorters.mix).forEach((card) => grid.appendChild(card));
     });
     search?.addEventListener('input', apply);
     clear?.addEventListener('click', () => {
