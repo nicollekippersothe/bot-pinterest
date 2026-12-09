@@ -145,13 +145,20 @@ const COLLECTIONS: Collection[] = [
     heading: 'Para dar de <span class="hand">presente</span>',
     includes: (item) => KEYWORDS.presente.includes(item.searchTerm ?? '') || /presente|amigo secreto/i.test(item.title),
   },
-  ...[20, 50, 100].map((limit) => ({
-    slug: `ate-${limit}`,
-    name: `Achados até R$${limit}`,
-    label: `Até R$${limit}`,
-    blurb: `Tudo que custa até R$${limit},00 hoje.`,
-    heading: `Até <span class="hand">R$${limit}</span>`,
-    includes: (item: SiteItem) => item.price <= limit,
+  // Faixas sem sobreposição: com "até R$50" incluindo o que custa até R$20, as páginas
+  // mostravam quase os mesmos produtos no topo.
+  ...([
+    [0, 20, 'ate-20', 'Até R$20', 'Achados até R$20'],
+    [20, 50, 'de-20-a-50', 'R$20 a R$50', 'Achados de R$20 a R$50'],
+    [50, 100, 'de-50-a-100', 'R$50 a R$100', 'Achados de R$50 a R$100'],
+    [100, Infinity, 'acima-de-100', 'Acima de R$100', 'Achados acima de R$100'],
+  ] as const).map(([min, max, slug, label, name]) => ({
+    slug,
+    name,
+    label,
+    blurb: max === Infinity ? `Produtos acima de R$${min},00 hoje.` : `Produtos ${min ? `acima de R$${min},00 e ` : ''}até R$${max},00 hoje.`,
+    heading: `<span class="hand">${label}</span>`,
+    includes: (item: SiteItem) => item.price > min && item.price <= max,
   })),
 ];
 
@@ -543,8 +550,28 @@ function index(items: SiteItem[], active: string | null): string {
   return `<nav class="index" aria-label="Categorias"><div class="index__list">${all}${rest}</div></nav>`;
 }
 
+/**
+ * Ordem padrão da grade: revezamento entre categorias, cada uma na sua ordem de
+ * popularidade. Produtos parecidos não ficam lado a lado e cada página abre diferente.
+ */
+function mixed(items: SiteItem[]): SiteItem[] {
+  const queues = new Map<string, SiteItem[]>();
+  for (const item of [...items].sort(byPopularity)) {
+    queues.set(item.category.slug, [...(queues.get(item.category.slug) ?? []), item]);
+  }
+  const lists = [...queues.values()];
+  const out: SiteItem[] = [];
+  while (out.length < items.length) {
+    for (const queue of lists) {
+      const next = queue.shift();
+      if (next) out.push(next);
+    }
+  }
+  return out;
+}
+
 function catalog(allItems: SiteItem[], shown: SiteItem[], active: string | null, heading: string): string {
-  const sorted = [...shown].sort(byPopularity);
+  const sorted = mixed(shown);
   return `${index(allItems, active)}
   <section class="catalog" id="catalogo" aria-labelledby="catalogo-titulo">
     <div class="catalog__head">
@@ -559,6 +586,7 @@ function catalog(allItems: SiteItem[], shown: SiteItem[], active: string | null,
         <label class="sort">
           <span class="sr">Ordenar por</span>
           <select data-sort>
+            <option value="mix">Misturado</option>
             <option value="popular">Mais vendidos</option>
             <option value="new">Novidades</option>
             <option value="price">Menor preço</option>
