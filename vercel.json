@@ -11,32 +11,14 @@
   "routes": [
     {
       "src": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "^(www\\.)?bancadeachadinhos\\.(vercel\\.app|com\\.br)$"
-        }
-      ],
       "dest": "/achados/index.html"
     },
     {
       "src": "/robots.txt",
-      "has": [
-        {
-          "type": "host",
-          "value": "^(www\\.)?bancadeachadinhos\\.(vercel\\.app|com\\.br)$"
-        }
-      ],
       "dest": "/achados/robots.txt"
     },
     {
       "src": "/sitemap.xml",
-      "has": [
-        {
-          "type": "host",
-          "value": "^(www\\.)?bancadeachadinhos\\.(vercel\\.app|com\\.br)$"
-        }
-      ],
       "dest": "/achados/sitemap.xml"
     },
     {
