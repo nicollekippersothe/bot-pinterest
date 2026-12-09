@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { GUIDES, GUIDE_LIMIT, MIN_GUIDE_ITEMS, type Guide } from './guides.js';
 import path from 'node:path';
 import { config, isChristmasSeason, KEYWORDS, PUBLIC_DIR } from '../config/index.js';
 import { getDb } from '../database/db.js';
@@ -628,8 +629,8 @@ function editionEnd(active: boolean): string {
       <p>Entra produto novo todo dia de manhã.</p>
     </div>
     <div class="end__cta">
-      <p>No Pinterest os achados chegam primeiro.</p>
-      <a class="btn btn--blue" href="${PINTEREST_URL}" rel="noopener" target="_blank">Seguir no Pinterest ${icon('arrow')}</a>
+      <p>Todo dia tem achado novo no Pinterest.</p>
+      <a class="btn btn--blue" href="${PINTEREST_URL}" rel="noopener" target="_blank">Siga no Pinterest ${icon('arrow')}</a>
     </div>
   </section>`;
 }
@@ -650,6 +651,93 @@ function howItWorks(): string {
 // ---------------------------------------------------------------------------
 
 /** Faixa de atalhos para as coleções, logo abaixo da capa. */
+/** Guias com produto suficiente para valer página. */
+function liveGuides(items: SiteItem[]): Guide[] {
+  return GUIDES.filter((guide) => items.filter(guide.includes).length >= MIN_GUIDE_ITEMS);
+}
+
+function guideItems(items: SiteItem[], guide: Guide): SiteItem[] {
+  return items.filter(guide.includes).sort(byPopularity).slice(0, GUIDE_LIMIT);
+}
+
+function guideShelf(items: SiteItem[], active: string | null = null): string {
+  const live = liveGuides(items);
+  if (live.length === 0) return '';
+  const links = live
+    .map((guide) => `<a href="${SITE_PATH}/g/${guide.slug}/"${guide.slug === active ? ' aria-current="page"' : ''}><b>${esc(guide.name)}</b></a>`)
+    .join('');
+  return `<nav class="shelves" aria-label="Guias de presente"><p class="shelves__label"><a href="${SITE_PATH}/g/">Guias</a></p><div class="shelves__list">${links}</div></nav>`;
+}
+
+function guidePage(items: SiteItem[], guide: Guide, baseUrl: string): string {
+  const shown = guideItems(items, guide);
+  const url = `${SITE_PATH}/g/${guide.slug}/`;
+  const body = `
+  <section class="spread spread--cat" aria-labelledby="capa-titulo">
+    <div class="spread__cover">
+      <nav class="crumbs" aria-label="Você está em"><a href="${SITE_PATH}/">Início</a> / <a href="${SITE_PATH}/g/">Guias</a> / <span aria-current="page">${esc(guide.name)}</span></nav>
+      <h1 id="capa-titulo">${esc(guide.name)}</h1>
+      <p>${esc(guide.description)}</p>
+    </div>
+  </section>
+  <article class="prose prose--guide">
+    ${guide.intro.map((p) => `<p>${esc(p)}</p>`).join('\n    ')}
+    <h2>Dicas antes de comprar</h2>
+    <ul>${guide.tips.map((tip) => `<li>${esc(tip)}</li>`).join('')}</ul>
+  </article>
+  <section class="catalog catalog--more" aria-labelledby="guia-titulo">
+    <div class="catalog__head"><h2 class="catalog__title" id="guia-titulo">${guide.heading}</h2></div>
+    <div class="grid">
+      ${shown.map((item) => cell(item)).join('\n      ')}
+    </div>
+  </section>
+  ${guideShelf(items, guide.slug)}
+  ${editionEnd(true)}
+`;
+  return layout(
+    {
+      title: `${guide.metaTitle} · ${BRAND}`,
+      description: guide.description,
+      canonical: `${baseUrl}${url}`,
+      image: shown[0]?.pinImage ?? shown[0]?.fallback ?? null,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [breadcrumbLd(baseUrl, [['Guias', `${SITE_PATH}/g/`], [guide.name, url]]), itemListLd(baseUrl, shown)],
+      },
+    },
+    body,
+    'page-category',
+  );
+}
+
+function guidesIndexPage(items: SiteItem[], guides: Guide[], baseUrl: string): string {
+  const body = `
+  <section class="spread spread--cat" aria-labelledby="capa-titulo">
+    <div class="spread__cover">
+      <nav class="crumbs" aria-label="Você está em"><a href="${SITE_PATH}/">Início</a> / <span aria-current="page">Guias</span></nav>
+      <h1 id="capa-titulo">Guias de presente</h1>
+      <p>Listas prontas para quem precisa escolher presente rápido, com os achados da vitrine.</p>
+    </div>
+  </section>
+  <section class="prose prose--guide">
+    <ul class="guides">${guides
+      .map((guide) => `<li><a href="${SITE_PATH}/g/${guide.slug}/"><b>${esc(guide.name)}</b></a><br>${esc(guide.description)}</li>`)
+      .join('')}</ul>
+  </section>
+  ${editionEnd(true)}
+`;
+  return layout(
+    {
+      title: `Guias de presente · ${BRAND}`,
+      description: 'Guias de presente com achados da Shopee: amigo secreto até R$30 e R$50, lembrancinhas de Natal, presente para mãe, skincare e mesa posta.',
+      canonical: `${baseUrl}${SITE_PATH}/g/`,
+      jsonLd: { '@context': 'https://schema.org', '@graph': [breadcrumbLd(baseUrl, [['Guias', `${SITE_PATH}/g/`]])] },
+    },
+    body,
+    'page-prose',
+  );
+}
+
 function shelves(items: SiteItem[], active: string | null = null): string {
   const live = liveCollections(items);
   if (live.length === 0) return '';
@@ -745,6 +833,7 @@ function homePage(items: SiteItem[], baseUrl: string): string {
   </section>
 
   ${shelves(items)}
+  ${guideShelf(items)}
   ${catalog(items, items, null, 'Saindo mais <span class="hand">hoje</span>')}
   ${editionEnd(false)}
   ${howItWorks()}
@@ -923,7 +1012,7 @@ function privacyPage(baseUrl: string): string {
   );
 }
 
-function sitemap(items: SiteItem[], categories: Category[], collections: Collection[], baseUrl: string): string {
+function sitemap(items: SiteItem[], categories: Category[], collections: Collection[], baseUrl: string, guides: Guide[] = []): string {
   // Listas mudam quando qualquer produto delas muda: vale a data mais recente.
   const newest = (list: SiteItem[]) => list.reduce((max, item) => (item.lastmod > max ? item.lastmod : max), '');
   const urls: Array<[string, string]> = [
@@ -936,6 +1025,8 @@ function sitemap(items: SiteItem[], categories: Category[], collections: Collect
       `${SITE_PATH}/c/${collection.slug}/`,
       newest(items.filter(collection.includes)),
     ]),
+    ...(guides.length ? [[`${SITE_PATH}/g/`, newest(items)] as [string, string]] : []),
+    ...guides.map((guide): [string, string] => [`${SITE_PATH}/g/${guide.slug}/`, newest(guideItems(items, guide))]),
     ...items.map((item): [string, string] => [item.path, item.lastmod]),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -981,7 +1072,7 @@ export async function buildSite(): Promise<SiteBuildResult> {
 
   // Páginas geradas saem e entram de novo: produto que deixou de existir não
   // pode continuar no ar com preço velho.
-  for (const generated of ['p', 'c', 'privacidade']) {
+  for (const generated of ['p', 'c', 'g', 'privacidade']) {
     fs.rmSync(path.join(SITE_DIR, generated), { recursive: true, force: true });
   }
   pruneImages(items);
@@ -994,7 +1085,10 @@ export async function buildSite(): Promise<SiteBuildResult> {
   for (const collection of collections) writePage(`c/${collection.slug}`, collectionPage(items, collection, baseUrl));
   for (const item of items) writePage(item.path.slice(SITE_PATH.length + 1), productPage(item, items, baseUrl));
   writePage('privacidade', privacyPage(baseUrl));
-  fs.writeFileSync(path.join(SITE_DIR, 'sitemap.xml'), sitemap(items, categories, collections, baseUrl));
+  const guides = liveGuides(items);
+  for (const guide of guides) writePage(`g/${guide.slug}`, guidePage(items, guide, baseUrl));
+  if (guides.length > 0) writePage('g', guidesIndexPage(items, guides, baseUrl));
+  fs.writeFileSync(path.join(SITE_DIR, 'sitemap.xml'), sitemap(items, categories, collections, baseUrl, guides));
   fs.writeFileSync(path.join(SITE_DIR, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${baseUrl}/sitemap.xml\n`);
 
   const treated = items.filter((item) => item.image.startsWith(SITE_PATH)).length;
