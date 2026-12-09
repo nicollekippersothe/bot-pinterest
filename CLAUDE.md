@@ -158,10 +158,10 @@ publicam antes da marcação.
 
 ## 🛍️ Vitrine pública (`/achados/`)
 
-Marca: **Banca de Achadinhos**. Endereço público: `bancadeachadinhos.vercel.app` (domínio
-adicional do projeto na Vercel). Nele, a raiz mostra `/achados/` sem mudar a URL (`routes` em
+Marca: **Banca de Achadinhos**. Endereço público: `www.bancadeachadinhos.com.br` (a raiz sem www redireciona com 308; `bancadeachadinhos.vercel.app` também serve a vitrine). Todos são domínios
+adicionais do projeto na Vercel. Neles, a raiz mostra `/achados/` sem mudar a URL (`routes` em
 `vercel.json`, condicionado ao host e antes do `filesystem`; um `middleware.ts` derrubou
-o deploy e `rewrites` perdem para o `index.html` do app na raiz); em `bot-pinterest.vercel.app` nada muda, e é lá que
+o deploy e `rewrites` perdem para o `index.html` do app na raiz). Desde 09/12/2026 a regra vale para qualquer host, então `bot-pinterest.vercel.app` também abre a vitrine e o app React antigo saiu da raiz; é lá que
 ficam as imagens dos pins já publicados. `SITE_BASE_URL` troca o endereço usado no canonical e no sitemap.
 
 `publisher/site.ts` gera HTML estático em `public/achados/` a partir do banco: home,

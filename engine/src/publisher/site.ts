@@ -31,7 +31,7 @@ const PINTEREST_URL = 'https://www.pinterest.com/achadosdobr/';
  * Endereço público da vitrine. Nele a página inicial abre na raiz (rewrite em
  * `vercel.json`); o endereço antigo continua servindo os arquivos dos pins.
  */
-const DEFAULT_BASE = 'https://bancadeachadinhos.vercel.app';
+const DEFAULT_BASE = 'https://www.bancadeachadinhos.com.br';
 
 // ---------------------------------------------------------------------------
 // Categorias
