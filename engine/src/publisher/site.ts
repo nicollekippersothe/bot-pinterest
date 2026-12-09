@@ -28,6 +28,8 @@ const IMG_DIR = path.join(SITE_DIR, 'img');
 const OG_DIR = path.join(SITE_DIR, 'og');
 const OG_WIDTH = 600;
 const OG_HEIGHT = 900;
+/** Prévia da home: a foto do achado em destaque no hero, quadrada. */
+const HOME_OG = 800;
 const BRAND = 'Banca de Achadinhos';
 // Google Analytics só entra com ID configurado e só carrega depois do aceite no aviso.
 const GA_ID = /^G-[A-Z0-9]+$/.test(process.env.GA_MEASUREMENT_ID ?? '') ? process.env.GA_MEASUREMENT_ID! : '';
@@ -478,6 +480,19 @@ function metaDescription(text: string): string {
   return `${cut.slice(0, cut.lastIndexOf(' '))}…`;
 }
 
+/** Foto tratada do achado do hero (o mais barato) em JPEG, que todo app de mensagem lê. */
+async function makeHomeShareImage(items: SiteItem[]): Promise<void> {
+  const hero = [...items].sort((a, b) => a.price - b.price || byPopularity(a, b))[0];
+  const photo = path.join(IMG_DIR, `${hero.id}.webp`);
+  if (!fs.existsSync(photo)) return;
+  fs.mkdirSync(OG_DIR, { recursive: true });
+  await sharp(photo)
+    .resize(HOME_OG, HOME_OG, { fit: 'contain', background: '#FFFFFF' })
+    .flatten({ background: '#FFFFFF' })
+    .jpeg({ quality: 82, mozjpeg: true })
+    .toFile(path.join(OG_DIR, 'home.jpg'));
+}
+
 function ogSize(width: number, height: number): string {
   return `<meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="${width}">
@@ -488,8 +503,8 @@ function layout(meta: PageMeta, body: string, bodyClass = ''): string {
   const image = meta.image
     ? `<meta property="og:image" content="${esc(meta.image)}">
   ${meta.image.startsWith('https://') ? `<meta property="og:image:secure_url" content="${esc(meta.image)}">` : ''}
-  ${meta.image.includes(`${SITE_PATH}/og/`) ? ogSize(OG_WIDTH, OG_HEIGHT) : ''}
-  ${meta.image.endsWith('/og-home.jpg') ? ogSize(1200, 630) : ''}
+  ${meta.image.includes(`${SITE_PATH}/og/`) && !meta.image.includes('/og/home.jpg') ? ogSize(OG_WIDTH, OG_HEIGHT) : ''}
+  ${meta.image.includes('/og/home.jpg') ? ogSize(HOME_OG, HOME_OG) : ''}
   <meta property="og:image:alt" content="${esc(meta.title)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(meta.title)}">
@@ -887,7 +902,7 @@ function homePage(items: SiteItem[], baseUrl: string): string {
       title: `${BRAND} · O catálogo dos achados baratinhos da Shopee`,
       description: `${items.length} achados úteis da Shopee a partir de ${brl(cheapest.price)}, escolhidos todo dia. Preço com data da consulta e link direto para a loja.`,
       canonical: `${baseUrl}/`,
-      image: `${baseUrl}${SITE_PATH}/assets/og-home.jpg`,
+      image: `${baseUrl}${SITE_PATH}/og/home.jpg?v=${cheapest.id}`,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -1110,7 +1125,7 @@ function pruneImages(items: SiteItem[]): void {
     if (!keep.has(file)) fs.rmSync(path.join(IMG_DIR, file));
   }
   if (!fs.existsSync(OG_DIR)) return;
-  const keepOg = new Set(items.map((item) => `${item.id}.jpg`));
+  const keepOg = new Set(['home.jpg', ...items.map((item) => `${item.id}.jpg`)]);
   for (const file of fs.readdirSync(OG_DIR)) {
     if (!keepOg.has(file)) fs.rmSync(path.join(OG_DIR, file));
   }
@@ -1140,6 +1155,7 @@ export async function buildSite(): Promise<SiteBuildResult> {
 
   const categories = CATEGORIES.filter((category) => items.some((item) => item.category.slug === category.slug));
 
+  await makeHomeShareImage(items);
   writePage('.', homePage(items, baseUrl));
   for (const category of categories) writePage(`c/${category.slug}`, categoryPage(items, category, baseUrl));
   const collections = liveCollections(items);
