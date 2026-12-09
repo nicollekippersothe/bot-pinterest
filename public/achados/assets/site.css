@@ -429,3 +429,7 @@ button, input, select { font: inherit; color: inherit; }
   .board, .btn, .btn .ico, .spread__photo, .buybar { transition: none; }
   .cell:hover .board { transform: rotate(-1.8deg); }
 }
+
+/* Nome completo da Shopee na ficha do produto: ocupa a linha inteira. */
+.facts .facts__wide { grid-column: 1 / -1; border-left: 0; padding-left: 0; border-top: var(--rule); }
+.facts__wide dd { font-size: 0.9rem; color: var(--ink-2); }

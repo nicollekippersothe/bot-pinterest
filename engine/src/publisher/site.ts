@@ -206,6 +206,59 @@ export function cleanTitle(title: string): string {
     .trim();
 }
 
+/**
+ * Nome curto para a vitrine: o título da Shopee vem cheio de palavra-chave
+ * ("Kit 3/5/10 Panos de Prato Copa Premium Jacquard Atoalhado Toalha De...").
+ * Corta no primeiro separador, tira contagens de kit e fica com até 7 palavras.
+ * O título completo continua na página do produto e na busca.
+ */
+export function shortTitle(title: string): string {
+  let text = cleanTitle(title)
+    .split(/\s[-|–]\s|,\s|\s\(|\s\/\s/)[0]
+    .replace(/^(\d+\s*(-|a|\/)\s*)?\d+\s*(p[cç]s|pe[cç]as|un(idades)?)\.?\s+/iu, '')
+    .replace(/\b\d+(\s?(\/|-|e|a)\s?\d+)+\b\s*/gu, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  const words = text.split(' ');
+  if (words.length > 7) text = words.slice(0, 7).join(' ');
+  text = text.replace(/(\s+(de|do|da|dos|das|com|para|e|em|c\/|\d+[.,]?))+$/iu, '');
+  text = text
+    .split(' ')
+    .map((word) => (word.length > 3 && word === word.toUpperCase() && /\p{L}/u.test(word) ? word.charAt(0) + word.slice(1).toLowerCase() : word))
+    .join(' ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+const DEDUPE_STOP = new Set('de do da dos das com para e em o a os as kit jogo conjunto pcs pçs un unidades x c'.split(' '));
+
+/** Primeiras palavras que dizem o que o produto é, sem número nem conectivo. */
+function keyTokens(title: string): string[] {
+  return searchKey(title)
+    .split(/[^a-z0-9]+/)
+    .filter((word) => word && !DEDUPE_STOP.has(word) && !/^\d/.test(word))
+    .slice(0, 6);
+}
+
+/**
+ * Tira da vitrine os quase iguais: três percarbonatos e quatro jogos de lençol
+ * em sequência passam catálogo repetido. Fica o mais vendido de cada grupo.
+ * Mesmo grupo = as duas primeiras palavras iguais, ou 60% das palavras em comum.
+ */
+function dedupe(items: SiteItem[]): SiteItem[] {
+  const kept: { item: SiteItem; tokens: string[] }[] = [];
+  for (const item of [...items].sort(byPopularity)) {
+    const tokens = keyTokens(item.fullTitle);
+    const twin = kept.some((other) => {
+      if (tokens.slice(0, 2).join(' ') === other.tokens.slice(0, 2).join(' ')) return true;
+      const shared = tokens.filter((word) => other.tokens.includes(word)).length;
+      return shared / Math.max(1, Math.min(tokens.length, other.tokens.length)) >= 0.6;
+    });
+    if (!twin) kept.push({ item, tokens });
+  }
+  const keep = new Set(kept.map(({ item }) => item.id));
+  return items.filter((item) => keep.has(item.id));
+}
+
 function slugify(text: string): string {
   return text
     .normalize('NFD')
@@ -247,7 +300,10 @@ function icon(name: keyof typeof ICONS, cls = 'ico'): string {
 
 interface SiteItem {
   id: number;
+  /** Nome curto, o que aparece na vitrine. */
   title: string;
+  /** Título original da Shopee: página do produto e busca. */
+  fullTitle: string;
   description: string;
   category: Category;
   searchTerm: string | null;
@@ -301,7 +357,8 @@ async function toSiteItem(offer: OfferRow, baseUrl: string): Promise<SiteItem | 
 
   return {
     id: offer.id,
-    title,
+    title: shortTitle(offer.title),
+    fullTitle: title,
     description,
     category: categorize(offer),
     searchTerm: offer.search_term ?? null,
@@ -336,7 +393,9 @@ async function loadItems(baseUrl: string): Promise<SiteItem[]> {
     const item = await toSiteItem(row, baseUrl);
     if (item) items.push(item);
   }
-  return items;
+  const unique = dedupe(items);
+  if (unique.length < items.length) logger.info(`Vitrine: ${items.length - unique.length} produto(s) parecido(s) com outro mais vendido ficaram de fora.`);
+  return unique;
 }
 
 /** "Em alta": mais vendidos primeiro, nota como desempate. É a ordem padrão da vitrine. */
@@ -671,6 +730,7 @@ function productPage(item: SiteItem, items: SiteItem[], baseUrl: string): string
       <dl class="facts">
         ${item.shop ? `<div><dt>Loja</dt><dd>${esc(item.shop)}</dd></div>` : ''}
         <div><dt>Prateleira</dt><dd><a href="${SITE_PATH}/c/${item.category.slug}/">${esc(item.category.name)}</a></dd></div>
+        ${item.fullTitle !== item.title ? `<div class="facts__wide"><dt>Nome na Shopee</dt><dd>${esc(item.fullTitle)}</dd></div>` : ''}
       </dl>
       <p class="product__desc">${esc(item.description)}</p>
     </div>
