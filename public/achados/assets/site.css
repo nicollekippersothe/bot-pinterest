@@ -182,6 +182,9 @@ button, input, select { font: inherit; color: inherit; }
 .spread__cover p { max-width: 38ch; font-size: 1.05rem; }
 .spread__cover .crumbs a { color: var(--paper); }
 
+.spread__stage { display: grid; background: var(--pink); }
+.spread__stage > .spread__feature { grid-area: 1 / 1; }
+.spread__feature[hidden] { display: none; }
 .spread__feature {
   background: var(--pink); position: relative; display: grid; place-items: center;
   padding: 4vw 4vw 7vw; text-decoration: none;
@@ -392,7 +395,7 @@ button, input, select { font: inherit; color: inherit; }
   .shelves a { min-height: 48px; padding: 0 16px; flex-basis: auto; }
   .shelves b { font-size: 0.95rem; }
   /* O destaque some no celular: o mesmo produto está na grade, logo abaixo. */
-  .spread__feature { display: none; }
+  .spread__stage { display: none; }
   .totop {
     display: inline-flex; align-items: center; position: fixed; right: 14px; bottom: 18px; z-index: 20;
     min-height: 44px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 999px;
@@ -444,6 +447,8 @@ button, input, select { font: inherit; color: inherit; }
 
 /* Na abertura, a plaquinha do destaque cai presa na tachinha e balança até parar. */
 @media (prefers-reduced-motion: no-preference) {
+  .js .spread__feature .spread__photo { animation: swap-in 0.6s var(--ease-out) both; }
+  @keyframes swap-in { from { opacity: 0; transform: translateY(14px) rotate(6deg); } }
   .js .spread__feature .board { transform-origin: 50% 0; animation: hang 1.1s var(--ease-out) 0.15s both; }
   @keyframes hang {
     0% { transform: translateY(-24px) rotate(9deg); opacity: 0; }

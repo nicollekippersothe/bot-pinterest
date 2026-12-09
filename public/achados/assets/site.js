@@ -13,6 +13,27 @@
     if (img.complete && img.naturalWidth === 0) swap();
   });
 
+  // Capa: os destaques revezam a cada 6s. Para com o mouse ou o foco em cima,
+  // com a aba escondida e para quem pediu menos movimento.
+  const rotator = document.querySelector('[data-rotator]');
+  const slides = rotator ? [...rotator.querySelectorAll('.spread__feature')] : [];
+  if (slides.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let current = 0;
+    let paused = false;
+    const pause = (on) => () => { paused = on; };
+    rotator.addEventListener('mouseenter', pause(true));
+    rotator.addEventListener('mouseleave', pause(false));
+    rotator.addEventListener('focusin', pause(true));
+    rotator.addEventListener('focusout', pause(false));
+    setInterval(() => {
+      if (paused || document.hidden) return;
+      slides[current].hidden = true;
+      current = (current + 1) % slides.length;
+      slides[current].querySelector('img')?.setAttribute('loading', 'eager');
+      slides[current].hidden = false;
+    }, 6000);
+  }
+
   // Catálogo: busca, ordenação, contagem e estado vazio.
   const grid = document.querySelector('[data-grid]');
   if (grid) {

@@ -823,9 +823,38 @@ function collectionPage(items: SiteItem[], collection: Collection, baseUrl: stri
   );
 }
 
+/**
+ * Destaques que revezam na capa: abre com o mais barato e segue com os mais
+ * vendidos, um por categoria, para a vitrine não mostrar seis potes seguidos.
+ */
+function featuredItems(items: SiteItem[], first: SiteItem, max = 6): SiteItem[] {
+  const picked = [first];
+  const seen = new Set([first.category.slug]);
+  for (const item of [...items].sort(byPopularity)) {
+    if (picked.length >= max) break;
+    if (seen.has(item.category.slug)) continue;
+    seen.add(item.category.slug);
+    picked.push(item);
+  }
+  return picked;
+}
+
+/** Um destaque da capa. Só o primeiro aparece sem JS; os outros entram pelo rodízio. */
+function feature(item: SiteItem, first: boolean): string {
+  return `<a class="spread__feature" href="${item.path}"${first ? '' : ' hidden'}>
+      <span class="spread__photo">${img(item, { alt: '', eager: first })}</span>
+      ${board(item, 'hero', `<span class="board__meta">${metaLine(item)}</span>`)}
+      <span class="spread__caption">
+        <span class="spread__name">${esc(item.title)}</span>
+        <span class="btn btn--line spread__cta">Ver achado</span>
+      </span>
+    </a>`;
+}
+
 function homePage(items: SiteItem[], baseUrl: string): string {
   const cheapest = [...items].sort((a, b) => a.price - b.price || byPopularity(a, b))[0];
   const top = [...items].sort(byPopularity)[0];
+  const featured = featuredItems(items, cheapest);
 
   // Página dupla de catálogo: a capa em azul, o achado mais barato em destaque
   // no rosa. No celular o destaque some e a grade sobe para a primeira tela.
@@ -835,14 +864,9 @@ function homePage(items: SiteItem[], baseUrl: string): string {
       <h1 id="capa-titulo">O catálogo dos achados <span class="hand">baratinhos</span></h1>
       <p>Coisas úteis da Shopee a partir de ${brl(cheapest.price)}, escolhidas todo dia.</p>
     </div>
-    <a class="spread__feature" href="${cheapest.path}">
-      <span class="spread__photo">${img(cheapest, { alt: '', eager: true })}</span>
-      ${board(cheapest, 'hero', `<span class="board__meta">${metaLine(cheapest)}</span>`)}
-      <span class="spread__caption">
-        <span class="spread__name">${esc(cheapest.title)}</span>
-        <span class="btn btn--line spread__cta">Ver achado</span>
-      </span>
-    </a>
+    <div class="spread__stage" data-rotator aria-label="Achados em destaque">
+      ${featured.map((item, i) => feature(item, i === 0)).join('\n      ')}
+    </div>
   </section>
 
   ${shelves(items)}
