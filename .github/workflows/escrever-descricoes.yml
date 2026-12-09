@@ -1,0 +1,57 @@
+name: Escrever descrições
+
+# Escreve com IA (Gemini) a descrição dos produtos que ainda estão com texto de
+# template, e regera a vitrine. Pode rodar quantas vezes precisar: só pega o que falta.
+
+on:
+  workflow_dispatch:
+    inputs:
+      quantidade:
+        description: 'Quantos produtos descrever nesta execução'
+        required: true
+        default: '300'
+
+concurrency:
+  group: engine
+  cancel-in-progress: false
+
+jobs:
+  descrever:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      DATABASE_PATH: storage/affiliate.db
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Escrever descrições
+        run: npm run engine:describe -- ${{ inputs.quantidade }}
+
+      - name: Gerar a vitrine
+        run: npm run engine:site
+
+      - name: Commitar resultado
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A public storage/affiliate.db
+          if git diff --staged --quiet; then
+            echo "Nada novo."
+            exit 0
+          fi
+          git commit -m "chore(engine): descrições de SEO no catálogo [skip ci]"
+          git pull --rebase origin ${{ github.ref_name }}
+          git push origin HEAD:${{ github.ref_name }}

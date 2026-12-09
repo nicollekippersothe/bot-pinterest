@@ -17,7 +17,7 @@ export interface GeneratedCopy {
   /** Legenda pronta para o Telegram (aceita emoji e quebras de linha). */
   telegramCaption: string;
   /** `claude` quando veio do modelo, `template` quando foi o fallback local. */
-  source: 'claude' | 'template';
+  source: 'claude' | 'gemini' | 'template';
 }
 
 const COPY_SCHEMA = {
@@ -56,6 +56,13 @@ const SYSTEM_PROMPT = [
   '- Nunca invente prazos, garantias, estoque restante ou avaliações.',
   '- Nada de CAIXA ALTA em excesso, nem promessas exageradas do tipo "o melhor do mundo".',
   '- Respeite os limites de caracteres informados no schema.',
+  '',
+  'A descrição (pinDescription) também é o texto da página do produto no site e precisa',
+  'achar quem busca no Google e no Pinterest:',
+  '- Comece dizendo o que o produto é e para que serve, com o nome que as pessoas usam na busca.',
+  '- Diga para quem ou para qual ocasião ele serve, quando a palavra de busca indicar (presente, Natal, cozinha).',
+  '- Use a palavra de busca e variações dela de forma natural, sem repetir à toa.',
+  '- Duas ou três frases. Sem preço, sem link, sem hashtag, sem "confira", sem "não perca".',
 ].join('\n');
 
 let client: Anthropic | null = null;
@@ -81,6 +88,8 @@ function buildUserPrompt(offer: OfferRow): string {
   if (offer.category) lines.push(`Categoria: ${offer.category}`);
   if (offer.rating) lines.push(`Avaliação: ${offer.rating} de 5`);
   if (offer.sold) lines.push(`Unidades vendidas: ${offer.sold}`);
+  if (offer.shop_name) lines.push(`Loja: ${offer.shop_name}`);
+  if (offer.search_term) lines.push(`Palavra de busca que trouxe o produto: ${offer.search_term}`);
 
   lines.push('', 'Gere a copy para divulgar esta oferta.');
   return lines.join('\n');
@@ -170,10 +179,92 @@ export function buildFallbackCopy(offer: OfferRow): GeneratedCopy {
  * Qualquer falha (sem chave, erro de rede, recusa do modelo, JSON inesperado)
  * cai no template local — a Fase 3 nunca interrompe o pipeline.
  */
+/** Junta a resposta do modelo com o template, respeitando os limites. */
+function fromParsed(offer: OfferRow, parsed: Record<string, unknown>, source: GeneratedCopy['source']): GeneratedCopy {
+  const hashtags = normalizeHashtags(parsed.hashtags);
+  const fallback = buildFallbackCopy(offer);
+  return {
+    pinTitle: truncate(String(parsed.pinTitle ?? fallback.pinTitle), PIN_TITLE_MAX),
+    pinDescription: truncate(String(parsed.pinDescription ?? fallback.pinDescription), PIN_DESCRIPTION_MAX),
+    hashtags: hashtags.length > 0 ? hashtags : fallback.hashtags,
+    telegramCaption: String(parsed.telegramCaption ?? fallback.telegramCaption).trim(),
+    source,
+  };
+}
+
+const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+
+/** Primeiro objeto JSON com `pinDescription` em qualquer string da resposta. */
+function findCopyJson(payload: unknown): Record<string, unknown> | null {
+  const texts: string[] = [];
+  const walk = (node: unknown): void => {
+    if (typeof node === 'string') texts.push(node);
+    else if (Array.isArray(node)) node.forEach(walk);
+    else if (node && typeof node === 'object') Object.values(node).forEach(walk);
+  };
+  walk(payload);
+  for (const text of texts) {
+    if (!text.includes('pinDescription')) continue;
+    const start = text.indexOf('{');
+    const end = text.lastIndexOf('}');
+    if (start < 0 || end <= start) continue;
+    try {
+      return JSON.parse(text.slice(start, end + 1)) as Record<string, unknown>;
+    } catch {
+      // segue para o próximo trecho
+    }
+  }
+  return null;
+}
+
+/** Mesma copy pelo Gemini, a chave que o projeto já usa para escolher fotos. */
+async function generateWithGemini(offer: OfferRow): Promise<GeneratedCopy> {
+  const response = await fetch(GEMINI_ENDPOINT, {
+    method: 'POST',
+    headers: { 'x-goog-api-key': config.geminiApiKey, 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(60_000),
+    body: JSON.stringify({
+      model: config.geminiModel,
+      input: [{ type: 'text', text: `${SYSTEM_PROMPT}\n\n${buildUserPrompt(offer)}` }],
+      response_format: {
+        type: 'text',
+        mime_type: 'application/json',
+        schema: {
+          type: 'object',
+          properties: {
+            pinTitle: { type: 'string', description: COPY_SCHEMA.properties.pinTitle.description },
+            pinDescription: { type: 'string', description: COPY_SCHEMA.properties.pinDescription.description },
+            hashtags: { type: 'array', items: { type: 'string' }, description: COPY_SCHEMA.properties.hashtags.description },
+            telegramCaption: { type: 'string', description: COPY_SCHEMA.properties.telegramCaption.description },
+          },
+          required: ['pinTitle', 'pinDescription', 'hashtags', 'telegramCaption'],
+        },
+      },
+    }),
+  });
+  if (!response.ok) {
+    const error = new Error(`Gemini respondeu ${response.status}: ${(await response.text()).slice(0, 200)}`);
+    (error as Error & { status?: number }).status = response.status;
+    throw error;
+  }
+  const parsed = findCopyJson(await response.json());
+  if (!parsed) throw new Error('Gemini respondeu sem a copy em JSON');
+  return fromParsed(offer, parsed, 'gemini');
+}
+
 export async function generateCopy(offer: OfferRow): Promise<GeneratedCopy> {
   if (!config.anthropicApiKey) {
-    logger.debug('ANTHROPIC_API_KEY ausente — usando copy de template');
-    return buildFallbackCopy(offer);
+    if (!config.geminiApiKey) {
+      logger.debug('Sem chave de IA: usando copy de template');
+      return buildFallbackCopy(offer);
+    }
+    try {
+      return await generateWithGemini(offer);
+    } catch (error) {
+      logger.warn(`Falha ao gerar copy com Gemini para "${offer.title}":`, (error as Error).message);
+      if ((error as Error & { status?: number }).status === 429) throw error;
+      return buildFallbackCopy(offer);
+    }
   }
 
   try {
@@ -205,20 +296,7 @@ export async function generateCopy(offer: OfferRow): Promise<GeneratedCopy> {
 
     if (!text) throw new Error('resposta sem conteúdo de texto');
 
-    const parsed = JSON.parse(text) as Record<string, unknown>;
-    const hashtags = normalizeHashtags(parsed.hashtags);
-    const fallback = buildFallbackCopy(offer);
-
-    return {
-      pinTitle: truncate(String(parsed.pinTitle ?? fallback.pinTitle), PIN_TITLE_MAX),
-      pinDescription: truncate(
-        String(parsed.pinDescription ?? fallback.pinDescription),
-        PIN_DESCRIPTION_MAX,
-      ),
-      hashtags: hashtags.length > 0 ? hashtags : fallback.hashtags,
-      telegramCaption: String(parsed.telegramCaption ?? fallback.telegramCaption).trim(),
-      source: 'claude',
-    };
+    return fromParsed(offer, JSON.parse(text) as Record<string, unknown>, 'claude');
   } catch (error) {
     logger.warn(`Falha ao gerar copy com IA para "${offer.title}":`, (error as Error).message);
     return buildFallbackCopy(offer);

@@ -428,10 +428,22 @@ interface PageMeta {
   canonical: string;
   image?: string | null;
   type?: 'website' | 'product';
+  /** Dados estruturados (schema.org), para o Google mostrar preço e nota. */
+  jsonLd?: object;
 }
 
 /** Data desta edição, no fuso de quem compra. */
 const EDITION = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' });
+
+/** Meta description de até 155 caracteres, cortada em fim de frase ou de palavra. */
+function metaDescription(text: string): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= 155) return clean;
+  const cut = clean.slice(0, 154);
+  const sentence = cut.lastIndexOf('. ');
+  if (sentence > 80) return cut.slice(0, sentence + 1);
+  return `${cut.slice(0, cut.lastIndexOf(' '))}…`;
+}
 
 function layout(meta: PageMeta, body: string, bodyClass = ''): string {
   const image = meta.image
@@ -447,6 +459,7 @@ function layout(meta: PageMeta, body: string, bodyClass = ''): string {
   <title>${esc(meta.title)}</title>
   <meta name="description" content="${esc(meta.description)}">
   <link rel="canonical" href="${esc(meta.canonical)}">
+  ${meta.jsonLd ? `<script type="application/ld+json">${JSON.stringify(meta.jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
   <meta name="theme-color" content="#2547D0">
   <meta property="og:site_name" content="${BRAND}">
   <meta property="og:locale" content="pt_BR">
@@ -788,8 +801,24 @@ function productPage(item: SiteItem, items: SiteItem[], baseUrl: string): string
   return layout(
     {
       title: `${item.title} por ${brl(item.price)} · ${BRAND}`,
-      description: item.description.slice(0, 160),
+      description: metaDescription(item.description),
       canonical: `${baseUrl}${item.path}`,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: item.fullTitle,
+        description: item.description,
+        image: [item.image.startsWith('http') ? item.image : `${baseUrl}${item.image}`],
+        sku: String(item.id),
+        ...(item.shop ? { brand: { '@type': 'Brand', name: item.shop } } : {}),
+        offers: {
+          '@type': 'Offer',
+          price: item.price.toFixed(2),
+          priceCurrency: 'BRL',
+          availability: 'https://schema.org/InStock',
+          url: `${baseUrl}${item.path}`,
+        },
+      },
       // O pin 2:3 rende melhor no Pinterest e no WhatsApp que a foto quadrada.
       image: item.pinImage ?? item.fallback,
       type: 'product',
