@@ -14,7 +14,7 @@
       "has": [
         {
           "type": "host",
-          "value": "bancadeachadinhos.vercel.app"
+          "value": "^(www\\.)?bancadeachadinhos\\.(vercel\\.app|com\\.br)$"
         }
       ],
       "dest": "/achados/index.html"
@@ -24,7 +24,7 @@
       "has": [
         {
           "type": "host",
-          "value": "bancadeachadinhos.vercel.app"
+          "value": "^(www\\.)?bancadeachadinhos\\.(vercel\\.app|com\\.br)$"
         }
       ],
       "dest": "/achados/robots.txt"
@@ -34,7 +34,7 @@
       "has": [
         {
           "type": "host",
-          "value": "bancadeachadinhos.vercel.app"
+          "value": "^(www\\.)?bancadeachadinhos\\.(vercel\\.app|com\\.br)$"
         }
       ],
       "dest": "/achados/sitemap.xml"
