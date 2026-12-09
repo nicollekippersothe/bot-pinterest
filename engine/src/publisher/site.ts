@@ -146,6 +146,19 @@ const COLLECTIONS: Collection[] = [
     heading: 'Para dar de <span class="hand">presente</span>',
     includes: (item) => KEYWORDS.presente.includes(item.searchTerm ?? '') || /presente|amigo secreto/i.test(item.title),
   },
+  {
+    // Página de destino do pin "Cozinha organizada por menos de R$50".
+    slug: 'cozinha-organizada-ate-50',
+    name: 'Cozinha organizada por menos de R$50',
+    label: 'Cozinha até R$50',
+    blurb: 'Potes, suportes e organizadores para a cozinha, todos até R$50,00 hoje.',
+    heading: 'Cozinha organizada por <span class="hand">menos de R$50</span>',
+    includes: (item) =>
+      item.price <= 50 &&
+      !/maquiagem|cosm[eé]tic/i.test(item.fullTitle) &&
+      (['organizador de cozinha', 'potes herméticos'].includes(item.searchTerm ?? '') ||
+        /pote|herm[eé]tic|marmita|porta[ -]esponja|porta[ -]tempero|porta[ -]copos|escorredor|ganchos? de cozinha|organizador.*cozinha|cozinha.*organiza/i.test(item.fullTitle)),
+  },
   // Faixas sem sobreposição: com "até R$50" incluindo o que custa até R$20, as páginas
   // mostravam quase os mesmos produtos no topo.
   ...([

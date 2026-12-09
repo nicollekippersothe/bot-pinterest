@@ -172,7 +172,8 @@ e `sitemap.xml`. Roda no workflow diário logo depois do feed (`npm run engine:s
   apagadas e reescritas a cada execução; `assets/` (CSS, JS, fontes) é escrito à mão.
 - Categoria é deduzida do título (`CATEGORIES` em `site.ts`), no máximo seis grupos.
 - Coleções (`COLLECTIONS` em `site.ts`) cruzam as categorias: Natal (só de 1/11 a 25/12),
-  Presentes e faixas de preço (até R$20, R$50, R$100). Ocasião vem da coluna
+  Presentes, faixas de preço (até R$20, R$50, R$100) e "Cozinha organizada até R$50"
+  (destino de pin, filtra por palavra no título; maquiagem fica fora). Ocasião vem da coluna
   `search_term`, a palavra de busca que trouxe o produto, ou do título. Coleção com
   menos de 4 produtos, ou que repete a vitrine inteira, não ganha página.
 - As palavras de busca da fonte `api` ficam em `KEYWORDS` (`config/index.ts`), por tema:
