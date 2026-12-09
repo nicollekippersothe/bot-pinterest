@@ -93,6 +93,11 @@ export const config = {
       : defaultKeywords(),
     /** Quantidade de ofertas novas buscadas por execução. */
     limit: asInt(process.env.MINER_LIMIT, 10),
+    /**
+     * Abaixo de quantos produtos à espera de pin a execução diária volta a minerar.
+     * Com o catálogo cheio ela só transforma o estoque em pins, sem buscar nada.
+     */
+    restockBelow: asInt(process.env.CATALOG_RESTOCK_BELOW, 40),
     /** Desconto mínimo (%) para uma oferta ser considerada. */
     minDiscount: asInt(process.env.MINER_MIN_DISCOUNT, 10),
   },

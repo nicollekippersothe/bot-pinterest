@@ -1,4 +1,4 @@
-import { listByStatus, markFailed, updateOffer, type OfferRow } from '../database/offers.js';
+import { listNextForPins, markFailed, updateOffer, type OfferRow } from '../database/offers.js';
 import { OFFER_STATUS } from '../database/schema.js';
 import { logger } from '../utils/logger.js';
 import { generateCopy, type GeneratedCopy } from './copywriter.js';
@@ -38,7 +38,7 @@ export async function processOffer(offer: OfferRow): Promise<ProcessedOffer> {
  * `failed` — as demais seguem normalmente.
  */
 export async function processPending(limit = 10): Promise<ProcessedOffer[]> {
-  const pending = listByStatus(OFFER_STATUS.PENDING, limit);
+  const pending = listNextForPins(limit);
   if (pending.length === 0) {
     logger.info('Nenhuma oferta pendente para processar.');
     return [];
