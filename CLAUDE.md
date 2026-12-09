@@ -203,7 +203,10 @@ e `sitemap.xml`. Roda no workflow diário logo depois do feed (`npm run engine:s
   #FF8AA8 na capa, células em verde-limão, damasco, azul-céu e rosa, preço escrito à
   mão em plaquinha kraft com tachinha, toldo azul e amarelo. Antes de mudar o visual,
   leia esses três arquivos.
-- Sem cookies e sem análise de visitas, como diz a página de privacidade.
+- Google Analytics 4 opcional: com `GA_MEASUREMENT_ID` (variável do repositório no GitHub, passada ao
+  passo `engine:site` dos workflows) o site ganha aviso de cookies e o GA só carrega após o
+  "Aceitar" (`assets/consent.js`, escolha em `localStorage`). Cliques em links de compra viram o
+  evento `click_oferta`. Sem a variável, nada de GA nem aviso, e a privacidade volta ao texto sem cookies.
 
 ## ⚠️ Notas operacionais
 
