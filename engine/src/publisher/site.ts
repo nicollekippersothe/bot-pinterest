@@ -7,6 +7,7 @@ import type { OfferRow } from '../database/offers.js';
 import { OFFER_STATUS } from '../database/schema.js';
 import { treatProductPhoto } from '../processor/photo.js';
 import { logger } from '../utils/logger.js';
+import sharp from 'sharp';
 
 /**
  * Vitrine pública dos achados, gerada como HTML estático em `public/achados/`.
@@ -23,6 +24,10 @@ import { logger } from '../utils/logger.js';
 export const SITE_PATH = '/achados';
 const SITE_DIR = path.join(PUBLIC_DIR, 'achados');
 const IMG_DIR = path.join(SITE_DIR, 'img');
+/** Imagem de compartilhamento (WhatsApp, Facebook): o pin 2:3 reduzido e leve. */
+const OG_DIR = path.join(SITE_DIR, 'og');
+const OG_WIDTH = 600;
+const OG_HEIGHT = 900;
 const BRAND = 'Banca de Achadinhos';
 // Google Analytics só entra com ID configurado e só carrega depois do aceite no aviso.
 const GA_ID = /^G-[A-Z0-9]+$/.test(process.env.GA_MEASUREMENT_ID ?? '') ? process.env.GA_MEASUREMENT_ID! : '';
@@ -328,6 +333,8 @@ interface SiteItem {
   /** Reserva quando `image` não carrega. */
   fallback: string | null;
   pinImage: string | null;
+  /** Pin reduzido para prévia de link; o WhatsApp ignora imagem acima de ~300 KB. */
+  shareImage: string | null;
   link: string;
   path: string;
   /** Data em que o preço foi consultado. */
@@ -348,12 +355,31 @@ function stripFiller(text: string): string {
  * Ofertas cuja foto da Shopee é um banner de promoção e não mostra o produto.
  * A vitrine não exibe produto sem foto do produto. Edite à mão quando aparecer outra.
  */
+/** Gera (uma vez) a imagem de compartilhamento a partir do pin em disco. */
+async function makeShareImage(pinPath: string, id: number, baseUrl: string): Promise<string | null> {
+  const file = path.join(OG_DIR, `${id}.jpg`);
+  try {
+    if (!fs.existsSync(file)) {
+      fs.mkdirSync(OG_DIR, { recursive: true });
+      await sharp(pinPath)
+        .resize(OG_WIDTH, OG_HEIGHT, { fit: 'cover' })
+        .jpeg({ quality: 78, mozjpeg: true })
+        .toFile(file);
+    }
+    return `${baseUrl}${SITE_PATH}/og/${id}.jpg`;
+  } catch (error) {
+    logger.warn(`Imagem de compartilhamento falhou para a oferta ${id}: ${(error as Error).message}`);
+    return null;
+  }
+}
+
 const BANNER_PHOTOS = new Set<number>([7]);
 
 async function toSiteItem(offer: OfferRow, baseUrl: string): Promise<SiteItem | null> {
   const pinFile = offer.pin_image_path ? path.basename(offer.pin_image_path) : null;
   const pinOnDisk = pinFile && fs.existsSync(path.join(PUBLIC_DIR, 'pins', pinFile));
   const pinImage = pinOnDisk ? `${baseUrl}/pins/${pinFile}` : null;
+  const shareImage = pinOnDisk ? await makeShareImage(path.join(PUBLIC_DIR, 'pins', pinFile), offer.id, baseUrl) : null;
   const remote = offer.image_url ?? pinImage;
   if (!remote || BANNER_PHOTOS.has(offer.id)) return null;
 
@@ -383,6 +409,7 @@ async function toSiteItem(offer: OfferRow, baseUrl: string): Promise<SiteItem | 
     image: treated ? `${SITE_PATH}/img/${offer.id}.webp` : remote,
     fallback: treated ? remote : pinImage,
     pinImage,
+    shareImage,
     link: offer.affiliate_url,
     path: `${SITE_PATH}/p/${offer.id}-${slugify(title)}/`,
     checkedAt: dateBR(offer.created_at),
@@ -454,7 +481,15 @@ function metaDescription(text: string): string {
 function layout(meta: PageMeta, body: string, bodyClass = ''): string {
   const image = meta.image
     ? `<meta property="og:image" content="${esc(meta.image)}">
-  <meta name="twitter:card" content="summary_large_image">`
+  ${meta.image.startsWith('https://') ? `<meta property="og:image:secure_url" content="${esc(meta.image)}">` : ''}
+  ${meta.image.includes(`${SITE_PATH}/og/`) ? `<meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="${OG_WIDTH}">
+  <meta property="og:image:height" content="${OG_HEIGHT}">` : ''}
+  <meta property="og:image:alt" content="${esc(meta.title)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${esc(meta.title)}">
+  <meta name="twitter:description" content="${esc(meta.description)}">
+  <meta name="twitter:image" content="${esc(meta.image)}">`
     : '';
 
   return `<!DOCTYPE html>
@@ -703,7 +738,7 @@ function guidePage(items: SiteItem[], guide: Guide, baseUrl: string): string {
       title: `${guide.metaTitle} · ${BRAND}`,
       description: guide.description,
       canonical: `${baseUrl}${url}`,
-      image: shown[0]?.pinImage ?? shown[0]?.fallback ?? null,
+      image: shown[0]?.shareImage ?? shown[0]?.pinImage ?? shown[0]?.fallback ?? null,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [breadcrumbLd(baseUrl, [['Guias', `${SITE_PATH}/g/`], [guide.name, url]]), itemListLd(baseUrl, shown)],
@@ -800,7 +835,7 @@ function collectionPage(items: SiteItem[], collection: Collection, baseUrl: stri
       title: `${collection.name} · ${BRAND}`,
       description: `${collection.blurb} ${shown.length} achados da Shopee a partir de ${brl(Math.min(...shown.map((i) => i.price)))}.`,
       canonical: `${baseUrl}${SITE_PATH}/c/${collection.slug}/`,
-      image: shown[0]?.pinImage ?? shown[0]?.fallback ?? null,
+      image: shown[0]?.shareImage ?? shown[0]?.pinImage ?? shown[0]?.fallback ?? null,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -848,7 +883,7 @@ function homePage(items: SiteItem[], baseUrl: string): string {
       title: `${BRAND} · O catálogo dos achados baratinhos da Shopee`,
       description: `${items.length} achados úteis da Shopee a partir de ${brl(cheapest.price)}, escolhidos todo dia. Preço com data da consulta e link direto para a loja.`,
       canonical: `${baseUrl}/`,
-      image: top?.pinImage ?? top?.fallback ?? null,
+      image: top?.shareImage ?? top?.pinImage ?? top?.fallback ?? null,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -890,7 +925,7 @@ function categoryPage(items: SiteItem[], category: Category, baseUrl: string): s
       title: `${category.name} · ${BRAND}`,
       description: `${category.blurb} ${shown.length} achados da Shopee a partir de ${brl(Math.min(...shown.map((i) => i.price)))}.`,
       canonical: `${baseUrl}${SITE_PATH}/c/${category.slug}/`,
-      image: shown[0]?.pinImage ?? shown[0]?.fallback ?? null,
+      image: shown[0]?.shareImage ?? shown[0]?.pinImage ?? shown[0]?.fallback ?? null,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -981,7 +1016,7 @@ function productPage(item: SiteItem, items: SiteItem[], baseUrl: string): string
         ],
       },
       // O pin 2:3 rende melhor no Pinterest e no WhatsApp que a foto quadrada.
-      image: item.pinImage ?? item.fallback,
+      image: item.shareImage ?? item.pinImage ?? item.fallback,
       type: 'product',
     },
     body,
@@ -1069,6 +1104,11 @@ function pruneImages(items: SiteItem[]): void {
   const keep = new Set(items.map((item) => `${item.id}.webp`));
   for (const file of fs.readdirSync(IMG_DIR)) {
     if (!keep.has(file)) fs.rmSync(path.join(IMG_DIR, file));
+  }
+  if (!fs.existsSync(OG_DIR)) return;
+  const keepOg = new Set(items.map((item) => `${item.id}.jpg`));
+  for (const file of fs.readdirSync(OG_DIR)) {
+    if (!keepOg.has(file)) fs.rmSync(path.join(OG_DIR, file));
   }
 }
 
