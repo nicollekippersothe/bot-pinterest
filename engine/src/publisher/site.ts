@@ -551,7 +551,7 @@ function catalog(allItems: SiteItem[], shown: SiteItem[], active: string | null,
         <label class="search">
           ${icon('search')}
           <span class="sr">Buscar nos achados</span>
-          <input type="search" data-search placeholder="Buscar por nome ou código" autocomplete="off" enterkeyhint="search">
+          <input type="search" data-search placeholder="Nome ou código" autocomplete="off" enterkeyhint="search">
         </label>
         <label class="sort">
           <span class="sr">Ordenar por</span>
