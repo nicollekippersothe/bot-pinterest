@@ -24,6 +24,8 @@ export const SITE_PATH = '/achados';
 const SITE_DIR = path.join(PUBLIC_DIR, 'achados');
 const IMG_DIR = path.join(SITE_DIR, 'img');
 const BRAND = 'Banca de Achadinhos';
+// Google Analytics só entra com ID configurado e só carrega depois do aceite no aviso.
+const GA_ID = /^G-[A-Z0-9]+$/.test(process.env.GA_MEASUREMENT_ID ?? '') ? process.env.GA_MEASUREMENT_ID! : '';
 const PINTEREST_URL = 'https://www.pinterest.com/achadosdobr/';
 /**
  * Endereço público da vitrine. Nele a página inicial abre na raiz (rewrite em
@@ -477,6 +479,7 @@ function layout(meta: PageMeta, body: string, bodyClass = ''): string {
   <link rel="stylesheet" href="${SITE_PATH}/assets/site.css">
   <script>document.documentElement.classList.add('js')</script>
   <script src="${SITE_PATH}/assets/site.js" defer></script>
+  ${GA_ID ? `<meta name="ga-id" content="${GA_ID}">\n  <script src="${SITE_PATH}/assets/consent.js" defer></script>` : ''}
 </head>
 <body class="${bodyClass}">
   <a class="skip" href="#conteudo">Pular para os produtos</a>
@@ -488,6 +491,7 @@ ${body}
   </main>
   <a class="totop" href="#catalogo" data-totop>Voltar à busca</a>
   ${footer()}
+  ${GA_ID ? consentBanner() : ''}
 </body>
 </html>
 `;
@@ -985,6 +989,16 @@ function productPage(item: SiteItem, items: SiteItem[], baseUrl: string): string
   );
 }
 
+function consentBanner(): string {
+  return `<div class="consent" data-consent hidden role="region" aria-label="Aviso de cookies">
+    <p>Usamos o Google Analytics para saber quais achados interessam mais. Ele grava cookies e só liga se você aceitar. <a href="${SITE_PATH}/privacidade/">Saiba mais</a></p>
+    <div class="consent__actions">
+      <button type="button" class="consent__btn" data-consent-no>Recusar</button>
+      <button type="button" class="consent__btn consent__btn--yes" data-consent-yes>Aceitar</button>
+    </div>
+  </div>`;
+}
+
 function privacyPage(baseUrl: string): string {
   const updated = new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' });
   const body = `
@@ -992,7 +1006,10 @@ function privacyPage(baseUrl: string): string {
     <h1>Privacidade</h1>
     <p class="prose__date">Atualizada em ${updated}.</p>
     <h2>O que coletamos</h2>
-    <p>Nada. A ${BRAND} não pede cadastro, não usa cookies próprios e não tem ferramenta de rastreamento ou análise de visitas.</p>
+    ${GA_ID
+      ? `<p>A ${BRAND} não pede cadastro. Se você aceitar no aviso, o Google Analytics grava cookies (<code>_ga</code>) e registra páginas visitadas, cliques, tipo de aparelho e região aproximada, com o IP anonimizado. Usamos esses números só para entender quais achados interessam mais. Se você recusar, nada disso carrega.</p>
+    <p>Para mudar sua escolha: <button type="button" class="consent__link" data-consent-reset>rever o aviso de cookies</button>. Como o Google trata esses dados: <a href="https://policies.google.com/privacy" rel="noopener" target="_blank">política de privacidade do Google</a>.</p>`
+      : `<p>Nada. A ${BRAND} não pede cadastro, não usa cookies próprios e não tem ferramenta de rastreamento ou análise de visitas.</p>`}
     <h2>Links de afiliado</h2>
     <p>Os botões "Ver na Shopee" levam para a Shopee com um código de afiliado. Ao chegar lá, valem a política de privacidade e os cookies da Shopee.</p>
     <h2>Imagens</h2>
@@ -1004,7 +1021,7 @@ function privacyPage(baseUrl: string): string {
   return layout(
     {
       title: `Privacidade · ${BRAND}`,
-      description: `Como a ${BRAND} trata seus dados: sem cadastro, sem cookies próprios e sem rastreamento.`,
+      description: GA_ID ? `Como a ${BRAND} trata seus dados: sem cadastro, e Google Analytics só com o seu aceite.` : `Como a ${BRAND} trata seus dados: sem cadastro, sem cookies próprios e sem rastreamento.`,
       canonical: `${baseUrl}${SITE_PATH}/privacidade/`,
     },
     body,

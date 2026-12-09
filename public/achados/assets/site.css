@@ -461,3 +461,40 @@ button, input, select { font: inherit; color: inherit; }
 /* Nome completo da Shopee na ficha do produto: ocupa a linha inteira. */
 .facts .facts__wide { grid-column: 1 / -1; border-left: 0; padding-left: 0; border-top: var(--rule); }
 .facts__wide dd { font-size: 0.9rem; color: var(--ink-2); }
+
+/* Aviso de cookies (só existe com GA_MEASUREMENT_ID) */
+.consent {
+  position: fixed;
+  inset: auto var(--gutter) max(16px, env(safe-area-inset-bottom)) var(--gutter);
+  z-index: 50;
+  max-width: 640px;
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+  padding: 16px 20px;
+  background: var(--paper);
+  border: var(--rule);
+  box-shadow: 4px 4px 0 var(--ink);
+  font: 400 0.95rem/1.45 var(--sans);
+  color: var(--ink);
+}
+.consent[hidden] { display: none; }
+.consent p { flex: 1 1 280px; margin: 0; }
+.consent a { color: var(--blue); }
+.consent__actions { display: flex; gap: 8px; }
+.consent__btn {
+  font: 600 0.95rem/1 var(--sans);
+  padding: 10px 16px;
+  border: var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+.consent__btn--yes { background: var(--blue); color: var(--paper); border-color: var(--blue); }
+.consent__btn:focus-visible, .consent__link:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.consent__link {
+  font: inherit; color: var(--blue); text-decoration: underline;
+  background: none; border: 0; padding: 0; cursor: pointer;
+}

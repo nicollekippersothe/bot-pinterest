@@ -50,6 +50,8 @@ jobs:
 
       - name: Gerar a vitrine
         run: npm run engine:site
+        env:
+          GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
 
       - name: Commitar resultado
         run: |
