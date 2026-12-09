@@ -4,12 +4,16 @@ name: Escrever descrições
 # template, e regera a vitrine. Pode rodar quantas vezes precisar: só pega o que falta.
 
 on:
+  # Cota grátis do Gemini: 20 chamadas por dia, divididas com os pins e a escolha de foto.
+  # 15 por dia descrevem o catálogo aos poucos, dos mais vendidos para baixo.
+  schedule:
+    - cron: '0 15 * * *'
   workflow_dispatch:
     inputs:
       quantidade:
         description: 'Quantos produtos descrever nesta execução'
         required: true
-        default: '300'
+        default: '15'
 
 concurrency:
   group: engine
@@ -38,7 +42,7 @@ jobs:
       - run: npm ci
 
       - name: Escrever descrições
-        run: npm run engine:describe -- ${{ inputs.quantidade }}
+        run: npm run engine:describe -- ${{ inputs.quantidade || '15' }}
 
       - name: Gerar a vitrine
         run: npm run engine:site
