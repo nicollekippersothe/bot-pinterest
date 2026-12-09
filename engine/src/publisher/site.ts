@@ -400,6 +400,7 @@ function layout(meta: PageMeta, body: string, bodyClass = ''): string {
   <main id="conteudo">
 ${body}
   </main>
+  <a class="totop" href="#catalogo" data-totop>Voltar à busca</a>
   ${footer()}
 </body>
 </html>
@@ -457,7 +458,7 @@ function img(item: SiteItem, opts: { alt: string; eager?: boolean; size?: number
 
 /** Célula do catálogo: foto num bloco de cor, plaquinha presa embaixo, código e nome. */
 function cell(item: SiteItem, eager = false): string {
-  return `<article class="cell" data-cat="${item.category.slug}" data-price="${item.price}" data-sold="${item.sold ?? 0}" data-added="${item.addedAt}" data-q="${esc(searchKey(`${item.title} ${item.category.name}`))}">
+  return `<article class="cell" data-cat="${item.category.slug}" data-price="${item.price}" data-sold="${item.sold ?? 0}" data-added="${item.addedAt}" data-q="${esc(searchKey(`${item.title} ${item.category.name} ${item.id} ${String(item.id).padStart(2, '0')}`))}">
       <a class="cell__photo" href="${item.path}" tabindex="-1" aria-hidden="true">${img(item, { alt: '', eager })}</a>
       ${board(item, 'cell')}
       <p class="cell__meta">${metaLine(item)}</p>
@@ -491,7 +492,7 @@ function catalog(allItems: SiteItem[], shown: SiteItem[], active: string | null,
         <label class="search">
           ${icon('search')}
           <span class="sr">Buscar nos achados</span>
-          <input type="search" data-search placeholder="Buscar achado" autocomplete="off" enterkeyhint="search">
+          <input type="search" data-search placeholder="Buscar por nome ou código" autocomplete="off" enterkeyhint="search">
         </label>
         <label class="sort">
           <span class="sr">Ordenar por</span>
@@ -594,9 +595,13 @@ function homePage(items: SiteItem[], baseUrl: string): string {
       <h1 id="capa-titulo">O catálogo dos achados <span class="hand">baratinhos</span></h1>
       <p>Coisas úteis da Shopee a partir de ${brl(cheapest.price)}, escolhidas todo dia.</p>
     </div>
-    <a class="spread__feature" href="${cheapest.path}" aria-label="${esc(`${cheapest.title}, ${brl(cheapest.price)}`)}">
+    <a class="spread__feature" href="${cheapest.path}">
       <span class="spread__photo">${img(cheapest, { alt: '', eager: true })}</span>
       ${board(cheapest, 'hero', `<span class="board__meta">${metaLine(cheapest)}</span>`)}
+      <span class="spread__caption">
+        <span class="spread__name">${esc(cheapest.title)}</span>
+        <span class="btn btn--line spread__cta">Ver achado</span>
+      </span>
     </a>
   </section>
 
