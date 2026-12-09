@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bancadeachadinhos.vercel.app/sitemap.xml

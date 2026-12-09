@@ -65,7 +65,7 @@ const CATEGORIES: Category[] = [
   {
     slug: 'limpeza',
     name: 'Cama e limpeza',
-    blurb: 'Lençóis, tira-manchas e panos que duram.',
+    blurb: 'Lençóis, tira-manchas e panos de prato.',
     match: /len[cç]ol|percarbonato|tira manchas|alvejante|panos? de limpeza|areia/i,
   },
   {
@@ -331,6 +331,8 @@ interface SiteItem {
   checkedAt: string;
   /** Ordem de entrada na vitrine (maior = mais novo). */
   addedAt: number;
+  /** Última atualização da oferta (AAAA-MM-DD), para o sitemap. */
+  lastmod: string;
 }
 
 const FILLER = [/\s*Ideal para quem procura[^.]*\./gi, /\s*Confira a oferta antes que o pre[cç]o mude\./gi];
@@ -382,6 +384,7 @@ async function toSiteItem(offer: OfferRow, baseUrl: string): Promise<SiteItem | 
     path: `${SITE_PATH}/p/${offer.id}-${slugify(title)}/`,
     checkedAt: dateBR(offer.created_at),
     addedAt: Date.parse(offer.feed_at ?? offer.created_at) || offer.id,
+    lastmod: (offer.updated_at ?? offer.created_at).slice(0, 10),
   };
 }
 
@@ -660,6 +663,32 @@ function shelves(items: SiteItem[], active: string | null = null): string {
   return `<nav class="shelves" aria-label="Coleções"><p class="shelves__label">Atalhos</p><div class="shelves__list">${links}</div></nav>`;
 }
 
+/** Trilha "Início > ..." em schema.org, para o Google mostrar o caminho no resultado. */
+function breadcrumbLd(baseUrl: string, trail: Array<[string, string]>): object {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: [['Início', '/'] as [string, string], ...trail].map(([name, url], index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name,
+      item: `${baseUrl}${url}`,
+    })),
+  };
+}
+
+/** Lista dos produtos da página, na ordem em que aparecem. */
+function itemListLd(baseUrl: string, shown: SiteItem[]): object {
+  return {
+    '@type': 'ItemList',
+    itemListElement: shown.slice(0, 50).map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      url: `${baseUrl}${item.path}`,
+      name: item.fullTitle,
+    })),
+  };
+}
+
 function collectionPage(items: SiteItem[], collection: Collection, baseUrl: string): string {
   const shown = items.filter(collection.includes);
   const body = `
@@ -680,6 +709,13 @@ function collectionPage(items: SiteItem[], collection: Collection, baseUrl: stri
       description: `${collection.blurb} ${shown.length} achados da Shopee a partir de ${brl(Math.min(...shown.map((i) => i.price)))}.`,
       canonical: `${baseUrl}${SITE_PATH}/c/${collection.slug}/`,
       image: shown[0]?.pinImage ?? shown[0]?.fallback ?? null,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          breadcrumbLd(baseUrl, [[collection.label, `${SITE_PATH}/c/${collection.slug}/`]]),
+          itemListLd(baseUrl, mixed(shown)),
+        ],
+      },
     },
     body,
     'page-category',
@@ -720,6 +756,23 @@ function homePage(items: SiteItem[], baseUrl: string): string {
       description: `${items.length} achados úteis da Shopee a partir de ${brl(cheapest.price)}, escolhidos todo dia. Preço com data da consulta e link direto para a loja.`,
       canonical: `${baseUrl}/`,
       image: top?.pinImage ?? top?.fallback ?? null,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebSite',
+            name: BRAND,
+            url: `${baseUrl}/`,
+            inLanguage: 'pt-BR',
+          },
+          {
+            '@type': 'Organization',
+            name: BRAND,
+            url: `${baseUrl}/`,
+            sameAs: [PINTEREST_URL],
+          },
+        ],
+      },
     },
     body,
     'page-home',
@@ -745,6 +798,13 @@ function categoryPage(items: SiteItem[], category: Category, baseUrl: string): s
       description: `${category.blurb} ${shown.length} achados da Shopee a partir de ${brl(Math.min(...shown.map((i) => i.price)))}.`,
       canonical: `${baseUrl}${SITE_PATH}/c/${category.slug}/`,
       image: shown[0]?.pinImage ?? shown[0]?.fallback ?? null,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          breadcrumbLd(baseUrl, [[category.name, `${SITE_PATH}/c/${category.slug}/`]]),
+          itemListLd(baseUrl, mixed(shown)),
+        ],
+      },
     },
     body,
     'page-category',
@@ -805,6 +865,12 @@ function productPage(item: SiteItem, items: SiteItem[], baseUrl: string): string
       canonical: `${baseUrl}${item.path}`,
       jsonLd: {
         '@context': 'https://schema.org',
+        '@graph': [
+          breadcrumbLd(baseUrl, [
+            [item.category.name, `${SITE_PATH}/c/${item.category.slug}/`],
+            [item.title, item.path],
+          ]),
+          {
         '@type': 'Product',
         name: item.fullTitle,
         description: item.description,
@@ -818,6 +884,8 @@ function productPage(item: SiteItem, items: SiteItem[], baseUrl: string): string
           availability: 'https://schema.org/InStock',
           url: `${baseUrl}${item.path}`,
         },
+          },
+        ],
       },
       // O pin 2:3 rende melhor no Pinterest e no WhatsApp que a foto quadrada.
       image: item.pinImage ?? item.fallback,
@@ -856,15 +924,23 @@ function privacyPage(baseUrl: string): string {
 }
 
 function sitemap(items: SiteItem[], categories: Category[], collections: Collection[], baseUrl: string): string {
-  const urls = [
-    '/',
-    ...categories.map((category) => `${SITE_PATH}/c/${category.slug}/`),
-    ...collections.map((collection) => `${SITE_PATH}/c/${collection.slug}/`),
-    ...items.map((item) => item.path),
+  // Listas mudam quando qualquer produto delas muda: vale a data mais recente.
+  const newest = (list: SiteItem[]) => list.reduce((max, item) => (item.lastmod > max ? item.lastmod : max), '');
+  const urls: Array<[string, string]> = [
+    ['/', newest(items)],
+    ...categories.map((category): [string, string] => [
+      `${SITE_PATH}/c/${category.slug}/`,
+      newest(items.filter((item) => item.category.slug === category.slug)),
+    ]),
+    ...collections.map((collection): [string, string] => [
+      `${SITE_PATH}/c/${collection.slug}/`,
+      newest(items.filter(collection.includes)),
+    ]),
+    ...items.map((item): [string, string] => [item.path, item.lastmod]),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((url) => `  <url><loc>${esc(baseUrl + url)}</loc></url>`).join('\n')}
+${urls.map(([url, lastmod]) => `  <url><loc>${esc(baseUrl + url)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`).join('\n')}
 </urlset>
 `;
 }
@@ -919,6 +995,7 @@ export async function buildSite(): Promise<SiteBuildResult> {
   for (const item of items) writePage(item.path.slice(SITE_PATH.length + 1), productPage(item, items, baseUrl));
   writePage('privacidade', privacyPage(baseUrl));
   fs.writeFileSync(path.join(SITE_DIR, 'sitemap.xml'), sitemap(items, categories, collections, baseUrl));
+  fs.writeFileSync(path.join(SITE_DIR, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${baseUrl}/sitemap.xml\n`);
 
   const treated = items.filter((item) => item.image.startsWith(SITE_PATH)).length;
   logger.success(

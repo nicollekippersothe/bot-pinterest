@@ -11,15 +11,40 @@
   "routes": [
     {
       "src": "/",
-      "has": [{ "type": "host", "value": "bancadeachadinhos.vercel.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "bancadeachadinhos.vercel.app"
+        }
+      ],
       "dest": "/achados/index.html"
     },
     {
+      "src": "/robots.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "bancadeachadinhos.vercel.app"
+        }
+      ],
+      "dest": "/achados/robots.txt"
+    },
+    {
       "src": "/sitemap.xml",
-      "has": [{ "type": "host", "value": "bancadeachadinhos.vercel.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "bancadeachadinhos.vercel.app"
+        }
+      ],
       "dest": "/achados/sitemap.xml"
     },
-    { "handle": "filesystem" },
-    { "src": "/api/(.*)", "dest": "/api/$1" }
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/api/(.*)",
+      "dest": "/api/$1"
+    }
   ]
 }
