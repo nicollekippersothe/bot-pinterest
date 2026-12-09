@@ -1,7 +1,7 @@
 import { listNextForPins, markFailed, updateOffer, type OfferRow } from '../database/offers.js';
 import { OFFER_STATUS } from '../database/schema.js';
 import { logger } from '../utils/logger.js';
-import { generateCopy, type GeneratedCopy } from './copywriter.js';
+import { buildFallbackCopy, generateCopy, type GeneratedCopy } from './copywriter.js';
 import { generatePin } from './image.js';
 
 export interface ProcessedOffer {
@@ -15,7 +15,16 @@ export interface ProcessedOffer {
  * Ao final a oferta fica em `processed`, pronta para as Fases 4 e 5.
  */
 export async function processOffer(offer: OfferRow): Promise<ProcessedOffer> {
-  const copy = await generateCopy(offer);
+  const written = offer.copy_source && offer.copy_source !== 'template' && offer.pin_description;
+  const copy: GeneratedCopy = written
+    ? {
+        pinTitle: offer.pin_title ?? offer.title,
+        pinDescription: offer.pin_description ?? '',
+        hashtags: offer.hashtags ? (JSON.parse(offer.hashtags) as string[]) : [],
+        telegramCaption: offer.telegram_caption ?? '',
+        source: offer.copy_source as GeneratedCopy['source'],
+      }
+    : await generateCopy(offer).catch(() => buildFallbackCopy(offer));
   const pin = await generatePin(offer);
 
   updateOffer(offer.id, {
