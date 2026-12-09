@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8">
+<style>
+@font-face{font-family:F;src:url(../../public/achados/assets/fonts/familjen-grotesk-latin.woff2);font-weight:400 700}
+@font-face{font-family:G;src:url(../../public/achados/assets/fonts/gochi-hand-400-latin.woff2)}
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;overflow:hidden;background:#fff;font-family:F;color:#121212;position:relative}
+.toldo{position:absolute;inset:0 0 auto 0;height:64px;background:repeating-linear-gradient(90deg,#2547D0 0 60px,#FFD23F 60px 120px)}
+.toldo:after{content:"";position:absolute;left:0;right:0;top:64px;height:26px;
+ background:radial-gradient(circle at 30px -4px,#2547D0 30px,transparent 31px) 0 0/120px 26px repeat-x,
+ radial-gradient(circle at 90px -4px,#FFD23F 30px,transparent 31px) 0 0/120px 26px repeat-x}
+.left{position:absolute;left:64px;top:132px;width:560px}
+.tag{display:inline-block;background:#FF8AA8;border:2px solid #121212;border-radius:999px;padding:6px 18px;font-size:22px;font-weight:600;margin-bottom:22px}
+h1{font-size:104px;line-height:.9;letter-spacing:-.045em;font-weight:700}
+h1 em{font-style:normal;color:#2547D0}
+p{font-size:28px;line-height:1.25;margin-top:24px;color:#3D3D3D;max-width:500px}
+.url{position:absolute;left:64px;bottom:40px;font-size:24px;font-weight:600;border-top:2px solid #121212;padding-top:12px;width:500px}
+.grid{position:absolute;right:52px;top:118px;width:500px;height:470px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.c{border:2px solid #121212;border-radius:14px;padding:14px;display:flex;align-items:center;justify-content:center;position:relative}
+.c img{width:100%;height:100%;object-fit:contain;border-radius:10px;background:#fff}
+.c1{background:#C8F05A;transform:rotate(-2deg)}.c2{background:#9FD8FF;transform:rotate(1.5deg)}
+.c3{background:#FFD08A;transform:rotate(1deg)}.c4{background:#FF8AA8;transform:rotate(-1.5deg)}
+.kraft{position:absolute;right:30px;bottom:20px;background:#C9A06B;border-radius:3px;padding:10px 20px 14px;font-family:G;font-size:46px;transform:rotate(-6deg);box-shadow:3px 4px 0 rgba(0,0,0,.18)}
+.kraft:before{content:"";position:absolute;top:-7px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#7A2E1F}
+</style></head><body>
+<div class="toldo"></div>
+<div class="left">
+ <span class="tag">escolhidos todo dia</span>
+ <h1>Banca de<br><em>Achadinhos</em></h1>
+ <p>Achados úteis e baratos da Shopee, com preço conferido e link direto pra loja.</p>
+</div>
+<div class="url">bancadeachadinhos.vercel.app</div>
+<div class="grid">
+ <div class="c c1"><img src="../../public/achados/img/3.webp"></div>
+ <div class="c c2"><img src="../../public/achados/img/53.webp"></div>
+ <div class="c c3"><img src="../../public/achados/img/6.webp"></div>
+ <div class="c c4"><img src="../../public/achados/img/45.webp"></div>
+</div>
+<div class="kraft">tudo baratinho</div>
+</body></html>

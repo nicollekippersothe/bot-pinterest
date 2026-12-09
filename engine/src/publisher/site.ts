@@ -478,13 +478,18 @@ function metaDescription(text: string): string {
   return `${cut.slice(0, cut.lastIndexOf(' '))}…`;
 }
 
+function ogSize(width: number, height: number): string {
+  return `<meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="${width}">
+  <meta property="og:image:height" content="${height}">`;
+}
+
 function layout(meta: PageMeta, body: string, bodyClass = ''): string {
   const image = meta.image
     ? `<meta property="og:image" content="${esc(meta.image)}">
   ${meta.image.startsWith('https://') ? `<meta property="og:image:secure_url" content="${esc(meta.image)}">` : ''}
-  ${meta.image.includes(`${SITE_PATH}/og/`) ? `<meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:width" content="${OG_WIDTH}">
-  <meta property="og:image:height" content="${OG_HEIGHT}">` : ''}
+  ${meta.image.includes(`${SITE_PATH}/og/`) ? ogSize(OG_WIDTH, OG_HEIGHT) : ''}
+  ${meta.image.endsWith('/og-home.jpg') ? ogSize(1200, 630) : ''}
   <meta property="og:image:alt" content="${esc(meta.title)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(meta.title)}">
@@ -851,7 +856,6 @@ function collectionPage(items: SiteItem[], collection: Collection, baseUrl: stri
 
 function homePage(items: SiteItem[], baseUrl: string): string {
   const cheapest = [...items].sort((a, b) => a.price - b.price || byPopularity(a, b))[0];
-  const top = [...items].sort(byPopularity)[0];
 
   // Página dupla de catálogo: a capa em azul, o achado mais barato em destaque
   // no rosa. No celular o destaque some e a grade sobe para a primeira tela.
@@ -883,7 +887,7 @@ function homePage(items: SiteItem[], baseUrl: string): string {
       title: `${BRAND} · O catálogo dos achados baratinhos da Shopee`,
       description: `${items.length} achados úteis da Shopee a partir de ${brl(cheapest.price)}, escolhidos todo dia. Preço com data da consulta e link direto para a loja.`,
       canonical: `${baseUrl}/`,
-      image: top?.shareImage ?? top?.pinImage ?? top?.fallback ?? null,
+      image: `${baseUrl}${SITE_PATH}/assets/og-home.jpg`,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
