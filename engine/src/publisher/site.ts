@@ -714,7 +714,7 @@ function howItWorks(): string {
 /** Faixa de atalhos para as coleções, logo abaixo da capa. */
 /** Guias com produto suficiente para valer página. */
 function liveGuides(items: SiteItem[]): Guide[] {
-  return GUIDES.filter((guide) => items.filter(guide.includes).length >= MIN_GUIDE_ITEMS);
+  return GUIDES.filter((guide) => (!guide.active || guide.active()) && items.filter(guide.includes).length >= MIN_GUIDE_ITEMS);
 }
 
 function guideItems(items: SiteItem[], guide: Guide): SiteItem[] {
