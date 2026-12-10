@@ -1,0 +1,31 @@
+name: Testar cupons da API
+
+# Lista as campanhas (shopeeOfferV2) e ofertas de loja (shopOfferV2) que a API
+# de afiliados devolve. Só lê, não grava nada nem mexe na vitrine.
+
+on:
+  workflow_dispatch:
+    inputs:
+      palavra:
+        description: 'Palavra-chave (opcional, ex: cupom, frete)'
+        required: false
+        default: ''
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      AFFILIATE_APP_ID: ${{ secrets.AFFILIATE_APP_ID }}
+      AFFILIATE_SECRET: ${{ secrets.AFFILIATE_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Listar ofertas
+        run: npm run engine:offers -- "${{ inputs.palavra }}"

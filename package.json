@@ -24,6 +24,7 @@
     "engine:describe": "tsx engine/src/scripts/describe.ts",
     "engine:import-descriptions": "tsx engine/src/scripts/import-descriptions.ts",
     "engine:photos": "tsx engine/src/scripts/photos.ts",
+    "engine:offers": "tsx engine/src/scripts/offers.ts",
     "engine:health": "tsx engine/src/scripts/health.ts",
     "engine:test:api": "tsx engine/src/scripts/test-api-miner.ts",
     "engine:csv": "tsx engine/src/scripts/export-csv.ts",
