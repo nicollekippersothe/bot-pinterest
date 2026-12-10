@@ -36,7 +36,7 @@ export interface ApiNode {
 /** Quando o campo de imagem não existe na API, desliga e segue sem ele (o datafeed completa). */
 let imageFieldAvailable = true;
 
-async function graphql<T>(query: string): Promise<T> {
+export async function graphql<T>(query: string): Promise<T> {
   const { appId, secret } = config.affiliateApi;
   const timestamp = Math.floor(Date.now() / 1000);
   const payload = JSON.stringify({ query });
