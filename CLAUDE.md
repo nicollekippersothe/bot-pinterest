@@ -188,6 +188,11 @@ e `sitemap.xml`. Roda no workflow diário logo depois do feed (`npm run engine:s
   respiro em fundo branco e grava WebP 720px em `img/<id>.webp`. O cache só é refeito
   para produto novo; foto de produto que saiu é apagada. Oferta cuja foto é banner de
   promoção entra em `BANNER_PHOTOS` (`site.ts`) e fica fora da vitrine.
+- Ofertas por categoria (`/achados/ofertas/`): uma página por departamento da Shopee, definida em
+  `publisher/shopee-offers.ts`, com texto de orientação (SEO), o link de afiliado da categoria
+  (exportado do painel, tipo "Category", 1,5% de comissão) e até 8 achados da vitrine que combinam
+  (mínimo 3, senão a seção some). Não são cupons: a API e o painel não entregam cupom, só campanhas
+  de categoria. Os textos não citam preço nem desconto.
 - Descrições: sem `ANTHROPIC_API_KEY`, o copywriter usa o Gemini (`GEMINI_API_KEY`, a mesma
   chave da escolha de foto). O workflow "Escrever descrições" (`npm run engine:describe`)
   reescreve o que está com template; o pin depois reaproveita esse texto. A página do

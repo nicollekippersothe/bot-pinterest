@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { GUIDES, GUIDE_LIMIT, MIN_GUIDE_ITEMS, type Guide } from './guides.js';
 import path from 'node:path';
+import { OFFER_ITEMS_LIMIT, OFFER_ITEMS_MIN, SHOPEE_OFFERS, type ShopeeOffer } from './shopee-offers.js';
 import { config, isChristmasSeason, KEYWORDS, PUBLIC_DIR } from '../config/index.js';
 import { getDb } from '../database/db.js';
 import type { OfferRow } from '../database/offers.js';
@@ -566,6 +567,7 @@ function footer(): string {
     <p>© ${year} ${BRAND} · catálogo diário de achados da Shopee. Preço e estoque podem mudar na loja.</p>
     <nav aria-label="Rodapé">
       <a href="${SITE_PATH}/#como-funciona">Como a gente ganha</a>
+      <a href="${SITE_PATH}/ofertas/">Ofertas por categoria</a>
       <a href="${SITE_PATH}/privacidade/">Privacidade</a>
       <a href="${PINTEREST_URL}" rel="noopener" target="_blank">Pinterest</a>
     </nav>
@@ -1043,6 +1045,101 @@ function productPage(item: SiteItem, items: SiteItem[], baseUrl: string): string
   );
 }
 
+// ---------------------------------------------------------------------------
+// Ofertas da Shopee por categoria
+// ---------------------------------------------------------------------------
+
+function offerButton(offer: ShopeeOffer): string {
+  return `<a class="btn" href="${esc(offer.link)}" rel="sponsored nofollow noopener" target="_blank">Ver ${esc(offer.name.toLowerCase())} na Shopee ${icon('arrow')}</a>`;
+}
+
+function offerShelf(active: string | null = null): string {
+  const links = SHOPEE_OFFERS.map(
+    (offer) => `<a href="${SITE_PATH}/ofertas/${offer.slug}/"${offer.slug === active ? ' aria-current="page"' : ''}><b>${esc(offer.name)}</b></a>`,
+  ).join('');
+  return `<nav class="shelves" aria-label="Ofertas por categoria"><p class="shelves__label"><a href="${SITE_PATH}/ofertas/">Ofertas</a></p><div class="shelves__list">${links}</div></nav>`;
+}
+
+function offerItems(items: SiteItem[], offer: ShopeeOffer): SiteItem[] {
+  const found = items.filter(offer.includes).sort(byPopularity).slice(0, OFFER_ITEMS_LIMIT);
+  return found.length >= OFFER_ITEMS_MIN ? found : [];
+}
+
+function offerPage(items: SiteItem[], offer: ShopeeOffer, baseUrl: string): string {
+  const shown = offerItems(items, offer);
+  const url = `${SITE_PATH}/ofertas/${offer.slug}/`;
+  const body = `
+  <section class="spread spread--cat" aria-labelledby="capa-titulo">
+    <div class="spread__cover">
+      <nav class="crumbs" aria-label="Você está em"><a href="${SITE_PATH}/">Início</a> / <a href="${SITE_PATH}/ofertas/">Ofertas</a> / <span aria-current="page">${esc(offer.name)}</span></nav>
+      <h1 id="capa-titulo">${esc(offer.heading)}</h1>
+      <p>${esc(offer.description)}</p>
+    </div>
+  </section>
+  <article class="prose prose--guide">
+    ${offer.intro.map((p) => `<p>${esc(p)}</p>`).join('\n    ')}
+    <p>${offerButton(offer)}</p>
+    <h2>O que conferir antes de comprar</h2>
+    <ul>${offer.tips.map((tip) => `<li>${esc(tip)}</li>`).join('')}</ul>
+    <p>Preço, frete e promoções mudam a toda hora na Shopee, por isso esta página não mostra valores. Confira tudo na loja antes de fechar a compra.</p>
+  </article>
+  ${
+    shown.length
+      ? `<section class="catalog catalog--more" aria-labelledby="achados-titulo">
+    <div class="catalog__head"><h2 class="catalog__title" id="achados-titulo">Achados da vitrine</h2></div>
+    <div class="grid">
+      ${shown.map((item) => cell(item)).join('\n      ')}
+    </div>
+  </section>`
+      : ''
+  }
+  ${offerShelf(offer.slug)}
+  ${editionEnd(true)}
+`;
+  return layout(
+    {
+      title: `${offer.metaTitle} · ${BRAND}`,
+      description: offer.description,
+      canonical: `${baseUrl}${url}`,
+      image: shown[0]?.shareImage ?? shown[0]?.pinImage ?? null,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [breadcrumbLd(baseUrl, [['Ofertas', `${SITE_PATH}/ofertas/`], [offer.name, url]]), ...(shown.length ? [itemListLd(baseUrl, shown)] : [])],
+      },
+    },
+    body,
+    'page-category',
+  );
+}
+
+function offersIndexPage(baseUrl: string): string {
+  const body = `
+  <section class="spread spread--cat" aria-labelledby="capa-titulo">
+    <div class="spread__cover">
+      <nav class="crumbs" aria-label="Você está em"><a href="${SITE_PATH}/">Início</a> / <span aria-current="page">Ofertas</span></nav>
+      <h1 id="capa-titulo">Ofertas da Shopee por categoria</h1>
+      <p>Atalhos para os departamentos da Shopee, com o que vale conferir antes de comprar em cada um.</p>
+    </div>
+  </section>
+  <section class="prose prose--guide">
+    <ul class="guides">${SHOPEE_OFFERS.map(
+      (offer) => `<li><a href="${SITE_PATH}/ofertas/${offer.slug}/"><b>${esc(offer.heading)}</b></a><br>${esc(offer.description)}</li>`,
+    ).join('')}</ul>
+  </section>
+  ${editionEnd(true)}
+`;
+  return layout(
+    {
+      title: `Ofertas da Shopee por categoria · ${BRAND}`,
+      description: 'Ofertas da Shopee em beleza, saúde, eletroportáteis, mãe e bebê, pets, moda, celulares e áudio, com dicas para comprar melhor.',
+      canonical: `${baseUrl}${SITE_PATH}/ofertas/`,
+      jsonLd: { '@context': 'https://schema.org', '@graph': [breadcrumbLd(baseUrl, [['Ofertas', `${SITE_PATH}/ofertas/`]])] },
+    },
+    body,
+    'page-prose',
+  );
+}
+
 function consentBanner(): string {
   return `<div class="consent" data-consent hidden role="region" aria-label="Aviso de cookies">
     <p>Usamos o Google Analytics para saber quais achados interessam mais. Ele grava cookies e só liga se você aceitar. <a href="${SITE_PATH}/privacidade/">Saiba mais</a></p>
@@ -1098,6 +1195,8 @@ function sitemap(items: SiteItem[], categories: Category[], collections: Collect
     ]),
     ...(guides.length ? [[`${SITE_PATH}/g/`, newest(items)] as [string, string]] : []),
     ...guides.map((guide): [string, string] => [`${SITE_PATH}/g/${guide.slug}/`, newest(guideItems(items, guide))]),
+    [`${SITE_PATH}/ofertas/`, ''],
+    ...SHOPEE_OFFERS.map((offer): [string, string] => [`${SITE_PATH}/ofertas/${offer.slug}/`, '']),
     ...items.map((item): [string, string] => [item.path, item.lastmod]),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -1148,7 +1247,7 @@ export async function buildSite(): Promise<SiteBuildResult> {
 
   // Páginas geradas saem e entram de novo: produto que deixou de existir não
   // pode continuar no ar com preço velho.
-  for (const generated of ['p', 'c', 'g', 'privacidade']) {
+  for (const generated of ['p', 'c', 'g', 'ofertas', 'privacidade']) {
     fs.rmSync(path.join(SITE_DIR, generated), { recursive: true, force: true });
   }
   pruneImages(items);
@@ -1162,6 +1261,8 @@ export async function buildSite(): Promise<SiteBuildResult> {
   for (const collection of collections) writePage(`c/${collection.slug}`, collectionPage(items, collection, baseUrl));
   for (const item of items) writePage(item.path.slice(SITE_PATH.length + 1), productPage(item, items, baseUrl));
   writePage('privacidade', privacyPage(baseUrl));
+  writePage('ofertas', offersIndexPage(baseUrl));
+  for (const offer of SHOPEE_OFFERS) writePage(`ofertas/${offer.slug}`, offerPage(items, offer, baseUrl));
   const guides = liveGuides(items);
   for (const guide of guides) writePage(`g/${guide.slug}`, guidePage(items, guide, baseUrl));
   if (guides.length > 0) writePage('g', guidesIndexPage(items, guides, baseUrl));
