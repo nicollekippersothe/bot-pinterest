@@ -6,7 +6,7 @@
  * Os textos não falam de nenhum produto em particular: o que vale para o produto
  * está na página dele, tirado do anúncio.
  */
-import { KEYWORDS } from '../config/index.js';
+import { isBackToSchoolSeason, KEYWORDS } from '../config/index.js';
 
 export interface GuideItem {
   /** Nome completo do anúncio: o título curto perde palavras que as regras usam. */
@@ -29,6 +29,8 @@ export interface Guide {
   tips: string[];
   heading: string;
   includes: (item: GuideItem) => boolean;
+  /** Guia de época: fora dela não é publicado. */
+  active?: () => boolean;
 }
 
 /** Guia com menos produtos que isso não é publicado. */
@@ -160,5 +162,26 @@ export const GUIDES: Guide[] = [
     heading: 'Para a <span class="hand">ceia</span>',
     includes: (item) =>
       term(item, ['mesa posta natal']) || /mesa posta|jogo americano|sousplat|souplast|guardanapo|toalha de mesa|porta panetone/i.test(item.fullTitle),
+  },
+  {
+    slug: 'volta-as-aulas',
+    name: 'Volta às aulas gastando pouco',
+    metaTitle: 'Material escolar barato: volta às aulas na Shopee',
+    description: 'Material escolar barato para a volta às aulas: estojo, mochila, lancheira, garrafinha e etiquetas da Shopee, com preço consultado e link direto.',
+    intro: [
+      'A lista de material da escola chega junto com IPVA, IPTU e matrícula, então vale separar o que precisa ser novo do que dá para reaproveitar do ano passado. Mochila e estojo em bom estado aguentam mais um ano; caderno, lápis e cola quase sempre entram de novo.',
+      'Juntamos aqui os achados da vitrine para a volta às aulas, do estojo à lancheira. O preço é o da última consulta na Shopee e muda bastante em janeiro, então confira antes de fechar o pedido.',
+    ],
+    tips: [
+      'Compre com a lista da escola em mãos: muitas pedem marca ou tamanho específico de caderno e pasta.',
+      'Etiqueta com nome evita perder estojo, garrafinha e lancheira logo na primeira semana.',
+      'Peça até meados de janeiro: perto do início das aulas a entrega costuma atrasar.',
+      'Para lancheira térmica, confira as medidas internas e se cabe o pote que a criança já usa.',
+    ],
+    heading: 'Para a <span class="hand">mochila</span>',
+    includes: (item) =>
+      term(item, KEYWORDS.escola) ||
+      /escolar|estojo|mochila|lancheira|caderno|l[aá]pis de cor|canetinha|apontador|borracha escolar|etiqueta.{0,20}nome/i.test(item.fullTitle),
+    active: () => isBackToSchoolSeason(),
   },
 ];

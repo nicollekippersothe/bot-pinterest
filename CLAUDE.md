@@ -176,7 +176,7 @@ e `sitemap.xml`. Roda no workflow diário logo depois do feed (`npm run engine:s
   `search_term`, a palavra de busca que trouxe o produto, ou do título. Coleção com
   menos de 4 produtos, ou que repete a vitrine inteira, não ganha página.
 - As palavras de busca da fonte `api` ficam em `KEYWORDS` (`config/index.ts`), por tema:
-  casa, beleza, presente e natal (este só na época). `MINER_KEYWORDS` no ambiente
+  casa, beleza, presente, natal (só na época) e escola (de 1/12 a 15/3, alimenta o guia `/g/volta-as-aulas/`, que também só sai nessa janela). `MINER_KEYWORDS` no ambiente
   substitui tudo. O lote reveza entre palavras para nenhum tema tomar o lote inteiro.
   Teto de preço padrão: R$300 (`AFFILIATE_MAX_PRICE`).
 - A página do produto usa o pin 2:3 como `og:image`; a foto na tela é a tratada
