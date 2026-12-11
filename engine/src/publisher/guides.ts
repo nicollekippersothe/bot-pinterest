@@ -1,5 +1,5 @@
 /**
- * Guias de presente: páginas que respondem a uma busca específica ("amigo secreto
+ * Guias: páginas que respondem a uma busca específica ("amigo secreto
  * até 50 reais") com um texto curto de orientação e os produtos do catálogo que
  * se encaixam. Os produtos saem de regras, então o guia se atualiza sozinho.
  *
@@ -38,6 +38,9 @@ export const GUIDE_LIMIT = 12;
 const term = (item: GuideItem, list: string[]) => list.includes(item.searchTerm ?? '');
 const NOT_FOR_ADULT_GIFT = /boneca|brinquedo|infantil|pel[uú]cia|jipe|beb[eê]|crian[cç]|masculino/i;
 const HOUSEHOLD = /profissional|navalha|paqu[ií]metro|brocas|oxidante|fixador|removedor|tintura|limpeza|arear|esp[aá]tula|mantimento|lavanderia|dispenser|mdf|desentupidor|escorredor|esponja|pano de prato|panos de prato|tira manchas|percarbonato|forma p[aã]o de mel|forminha/i;
+
+/** Móvel grande não entra nos guias de cozinha e banheiro pequenos. */
+const FURNITURE = /arm[aá]rio|balc[aã]o|paneleiro|aparador|buffet|c[oô]moda|livreiro|guarda.?roupa|roupeiro|sapateira|penteadeira|gabinete|lavat[oó]rio/i;
 
 /** Dá para embrulhar e entregar: presente, beleza ou enfeite, sem item de faxina. */
 function giftable(item: GuideItem): boolean {
@@ -160,5 +163,46 @@ export const GUIDES: Guide[] = [
     heading: 'Para a <span class="hand">ceia</span>',
     includes: (item) =>
       term(item, ['mesa posta natal']) || /mesa posta|jogo americano|sousplat|souplast|guardanapo|toalha de mesa|porta panetone/i.test(item.fullTitle),
+  },
+  {
+    slug: 'organizacao-cozinha-pequena',
+    name: 'Organização para cozinha pequena',
+    metaTitle: 'Organização de cozinha pequena: achados da Shopee',
+    description: 'Ideias para organizar cozinha pequena com achados da Shopee: potes, organizadores de geladeira, porta-temperos, ganchos e escorredores, com preço consultado e link direto.',
+    intro: [
+      'Em cozinha pequena o problema raramente é falta de coisa, é falta de lugar para ela. O que resolve é usar a parede, o fundo do armário e o espaço vertical da geladeira, e trocar embalagem solta por pote que empilha.',
+      'Separamos os achados da vitrine que ajudam nisso: potes, organizadores de geladeira, porta-temperos, ganchos e escorredores. Móvel grande ficou de fora, porque nem sempre cabe.',
+    ],
+    tips: [
+      'Meça a prateleira e a porta da geladeira antes de comprar organizador: alguns centímetros fazem o item não caber.',
+      'Pote quadrado ou retangular aproveita melhor o armário que o redondo.',
+      'Gancho e suporte de parede liberam a bancada; confira se a fixação é com adesivo ou parafuso.',
+    ],
+    heading: 'Cabe na <span class="hand">cozinha</span>',
+    includes: (item) =>
+      !FURNITURE.test(item.fullTitle) &&
+      !/pincel/i.test(item.fullTitle) &&
+      /cozinha|geladeira|tempero|pote|herm[eé]tic|escorredor|bucha|esponja|puxa.?saco|sacola|gancho/i.test(item.fullTitle) &&
+      /organiz|pote|herm[eé]tic|porta|suporte|nicho|gancho|escorredor|divis[oó]ria|prateleira|puxa.?saco/i.test(item.fullTitle),
+  },
+  {
+    slug: 'organizacao-banheiro-pequeno',
+    name: 'Organização para banheiro pequeno',
+    metaTitle: 'Organização de banheiro pequeno: achados da Shopee',
+    description: 'Ideias para organizar banheiro pequeno com achados da Shopee: suporte de shampoo, porta papel higiênico, porta escova e prateleiras, com preço consultado e link direto.',
+    intro: [
+      'Banheiro pequeno enche rápido: shampoo na beira do box, escova na pia, papel higiênico sem lugar. Suporte de parede e prateleira estreita tiram tudo da bancada sem ocupar o chão.',
+      'Aqui estão os achados da vitrine para organizar o banheiro, dos mais vendidos para os outros.',
+    ],
+    tips: [
+      'Em banheiro alugado, prefira suporte com adesivo a furar o azulejo.',
+      'Dentro do box, escolha material que não enferruja, como inox ou plástico.',
+      'Meça o vão entre a pia e a parede antes de comprar prateleira ou gaveteiro.',
+    ],
+    heading: 'Cabe no <span class="hand">banheiro</span>',
+    includes: (item) =>
+      !FURNITURE.test(item.fullTitle) &&
+      /banheiro|shampoo|papel higi[eê]nico|escova de dente|porta escova/i.test(item.fullTitle) &&
+      /organiz|suporte|porta|prateleira|nicho|gaveteiro|cesto/i.test(item.fullTitle),
   },
 ];

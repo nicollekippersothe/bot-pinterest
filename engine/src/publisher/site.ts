@@ -727,7 +727,7 @@ function guideShelf(items: SiteItem[], active: string | null = null): string {
   const links = live
     .map((guide) => `<a href="${SITE_PATH}/g/${guide.slug}/"${guide.slug === active ? ' aria-current="page"' : ''}><b>${esc(guide.name)}</b></a>`)
     .join('');
-  return `<nav class="shelves" aria-label="Guias de presente"><p class="shelves__label"><a href="${SITE_PATH}/g/">Guias</a></p><div class="shelves__list">${links}</div></nav>`;
+  return `<nav class="shelves" aria-label="Guias"><p class="shelves__label"><a href="${SITE_PATH}/g/">Guias</a></p><div class="shelves__list">${links}</div></nav>`;
 }
 
 function guidePage(items: SiteItem[], guide: Guide, baseUrl: string): string {
@@ -776,8 +776,8 @@ function guidesIndexPage(items: SiteItem[], guides: Guide[], baseUrl: string): s
   <section class="spread spread--cat" aria-labelledby="capa-titulo">
     <div class="spread__cover">
       <nav class="crumbs" aria-label="Você está em"><a href="${SITE_PATH}/">Início</a> / <span aria-current="page">Guias</span></nav>
-      <h1 id="capa-titulo">Guias de presente</h1>
-      <p>Listas prontas para quem precisa escolher presente rápido, com os achados da vitrine.</p>
+      <h1 id="capa-titulo">Guias</h1>
+      <p>Listas prontas com os achados da vitrine: presente, organização da casa e mais.</p>
     </div>
   </section>
   <section class="prose prose--guide">
@@ -789,8 +789,8 @@ function guidesIndexPage(items: SiteItem[], guides: Guide[], baseUrl: string): s
 `;
   return layout(
     {
-      title: `Guias de presente · ${BRAND}`,
-      description: 'Guias de presente com achados da Shopee: amigo secreto até R$30 e R$50, lembrancinhas de Natal, presente para mãe, skincare e mesa posta.',
+      title: `Guias de presente e organização · ${BRAND}`,
+      description: 'Guias com achados da Shopee: amigo secreto até R$30 e R$50, lembrancinhas de Natal, presente para mãe, skincare, mesa posta e organização de cozinha e banheiro pequenos.',
       canonical: `${baseUrl}${SITE_PATH}/g/`,
       jsonLd: { '@context': 'https://schema.org', '@graph': [breadcrumbLd(baseUrl, [['Guias', `${SITE_PATH}/g/`]])] },
     },
@@ -960,16 +960,42 @@ function categoryPage(items: SiteItem[], category: Category, baseUrl: string): s
   );
 }
 
+/**
+ * "Por que entrou na banca": só fatos tirados dos dados da oferta, comparados com
+ * a própria prateleira. Dá a cada página um texto que não existe na Shopee.
+ */
+function whyHere(item: SiteItem, items: SiteItem[]): string[] {
+  const shelf = items.filter((other) => other.category.slug === item.category.slug);
+  const reasons: string[] = [];
+  if (item.sold && shelf.length >= 4) {
+    const rank = [...shelf].sort(byPopularity).findIndex((other) => other.id === item.id) + 1;
+    if (rank > 0 && rank <= 3) reasons.push(`É o ${rank}º mais vendido entre os ${shelf.length} achados de ${item.category.name.toLowerCase()} da banca.`);
+    else if (item.sold >= 1000) reasons.push(`Já passou de ${soldLabel(item.sold)} na Shopee.`);
+  }
+  if (item.rating && item.rating >= 4.5) reasons.push(`Nota ${oneDecimal.format(item.rating)} de 5 dada por quem comprou na Shopee.`);
+  if (shelf.length >= 4) {
+    const cheaper = shelf.filter((other) => other.price < item.price).length;
+    if (cheaper === 0) reasons.push(`É o mais barato da prateleira de ${item.category.name.toLowerCase()}.`);
+    else if (cheaper / shelf.length <= 0.25) reasons.push(`Está entre os mais baratos da prateleira de ${item.category.name.toLowerCase()}.`);
+  }
+  if (item.originalPrice && item.discount >= 20) reasons.push(`Estava com ${item.discount}% de desconto no dia da consulta (de ${brl(item.originalPrice)} por ${brl(item.price)}).`);
+  return reasons.slice(0, 3);
+}
+
+/** Leva junto: primeiro a mesma prateleira, depois o que tem preço parecido. */
+function relatedItems(item: SiteItem, items: SiteItem[], limit = 6): SiteItem[] {
+  const others = items.filter((other) => other.id !== item.id);
+  const same = others.filter((other) => other.category.slug === item.category.slug).sort(byPopularity).slice(0, limit);
+  const near = others
+    .filter((other) => !same.includes(other))
+    .sort((a, b) => Math.abs(a.price - item.price) - Math.abs(b.price - item.price) || byPopularity(a, b))
+    .slice(0, limit - same.length);
+  return [...same, ...near];
+}
+
 function productPage(item: SiteItem, items: SiteItem[], baseUrl: string): string {
-  const related = items
-    .filter((other) => other.id !== item.id && other.category.slug === item.category.slug)
-    .sort(byPopularity)
-    .slice(0, 4);
-  const fill = items
-    .filter((other) => other.id !== item.id && !related.includes(other))
-    .sort(byPopularity)
-    .slice(0, 4 - related.length);
-  const more = [...related, ...fill];
+  const more = relatedItems(item, items);
+  const reasons = whyHere(item, items);
 
   const body = `
   <article class="product">
@@ -991,6 +1017,7 @@ function productPage(item: SiteItem, items: SiteItem[], baseUrl: string): string
         ${item.fullTitle !== item.title ? `<div class="facts__wide"><dt>Nome na Shopee</dt><dd>${esc(item.fullTitle)}</dd></div>` : ''}
       </dl>
       <p class="product__desc">${esc(item.description)}</p>
+      ${reasons.length ? `<section class="why" aria-labelledby="por-que-titulo"><h2 id="por-que-titulo">Por que entrou na <span class="hand">banca</span></h2><ul>${reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></section>` : ''}
     </div>
   </article>
 

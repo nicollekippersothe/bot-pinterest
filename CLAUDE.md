@@ -198,6 +198,8 @@ e `sitemap.xml`. Roda no workflow diário logo depois do feed (`npm run engine:s
   reescreve o que está com template; o pin depois reaproveita esse texto. A página do
   produto leva JSON-LD `Product` com preço (sem `aggregateRating`: a API não dá o número
   de avaliações, e vendas não servem como contagem).
+- Guias (`publisher/guides.ts`, rota `g/<slug>/`): presente (amigo secreto, Natal, mãe, skincare, mesa posta) e organização de cozinha e banheiro pequenos. Os de organização excluem móvel grande (`FURNITURE`).
+- A página do produto tem "Por que entrou na banca" (`whyHere`): até 3 fatos tirados dos dados (posição em vendas na prateleira, nota, preço relativo, desconto). Nada escrito à mão nem inventado. "Leva junto" mostra 6: mesma prateleira, depois preço mais próximo.
 - A descrição exibida passa por `stripFiller`, que tira as frases de enchimento do
   template do copywriter ("Ideal para quem procura...", "Confira a oferta...").
 - Catálogo com índice de categorias fixo ao rolar, busca sem acento, ordenação, estado

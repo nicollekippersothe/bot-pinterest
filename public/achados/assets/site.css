@@ -498,3 +498,9 @@ button, input, select { font: inherit; color: inherit; }
   font: inherit; color: var(--blue); text-decoration: underline;
   background: none; border: 0; padding: 0; cursor: pointer;
 }
+
+/* Por que entrou na banca: fatos da oferta, em lista curta. */
+.why { max-width: 62ch; border-top: var(--rule); padding-top: 12px; }
+.why h2 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+.why ul { padding-left: 1.1em; color: var(--ink-2); }
+.why li + li { margin-top: 4px; }
