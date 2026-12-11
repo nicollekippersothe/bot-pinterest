@@ -727,7 +727,7 @@ function guideShelf(items: SiteItem[], active: string | null = null): string {
   const links = live
     .map((guide) => `<a href="${SITE_PATH}/g/${guide.slug}/"${guide.slug === active ? ' aria-current="page"' : ''}><b>${esc(guide.name)}</b></a>`)
     .join('');
-  return `<nav class="shelves" aria-label="Guias de presente"><p class="shelves__label"><a href="${SITE_PATH}/g/">Guias</a></p><div class="shelves__list">${links}</div></nav>`;
+  return `<nav class="shelves" aria-label="Guias"><p class="shelves__label"><a href="${SITE_PATH}/g/">Guias</a></p><div class="shelves__list">${links}</div></nav>`;
 }
 
 function guidePage(items: SiteItem[], guide: Guide, baseUrl: string): string {
@@ -776,8 +776,8 @@ function guidesIndexPage(items: SiteItem[], guides: Guide[], baseUrl: string): s
   <section class="spread spread--cat" aria-labelledby="capa-titulo">
     <div class="spread__cover">
       <nav class="crumbs" aria-label="Você está em"><a href="${SITE_PATH}/">Início</a> / <span aria-current="page">Guias</span></nav>
-      <h1 id="capa-titulo">Guias de presente</h1>
-      <p>Listas prontas para quem precisa escolher presente rápido, com os achados da vitrine.</p>
+      <h1 id="capa-titulo">Guias</h1>
+      <p>Listas prontas com os achados da vitrine: presente, organização da casa e mais.</p>
     </div>
   </section>
   <section class="prose prose--guide">
@@ -789,8 +789,8 @@ function guidesIndexPage(items: SiteItem[], guides: Guide[], baseUrl: string): s
 `;
   return layout(
     {
-      title: `Guias de presente · ${BRAND}`,
-      description: 'Guias de presente com achados da Shopee: amigo secreto até R$30 e R$50, lembrancinhas de Natal, presente para mãe, skincare e mesa posta.',
+      title: `Guias de presente e organização · ${BRAND}`,
+      description: 'Guias com achados da Shopee: amigo secreto até R$30 e R$50, lembrancinhas de Natal, presente para mãe, skincare, mesa posta e organização de cozinha e banheiro pequenos.',
       canonical: `${baseUrl}${SITE_PATH}/g/`,
       jsonLd: { '@context': 'https://schema.org', '@graph': [breadcrumbLd(baseUrl, [['Guias', `${SITE_PATH}/g/`]])] },
     },
