@@ -15,6 +15,7 @@
     "engine:start": "node engine/dist/index.js",
     "engine:cron": "tsx engine/src/index.ts --cron",
     "engine:telegram": "tsx engine/src/scripts/telegram-check.ts",
+    "engine:telegram:post": "tsx engine/src/scripts/telegram-post.ts",
     "engine:test": "tsx engine/src/scripts/smoke.ts",
     "engine:datafeed": "tsx engine/src/scripts/datafeed.ts",
     "engine:links": "tsx engine/src/scripts/links.ts",

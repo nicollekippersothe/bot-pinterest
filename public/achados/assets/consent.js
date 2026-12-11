@@ -52,6 +52,8 @@
     document.addEventListener('click', (e) => {
       const a = e.target.closest?.('a[rel~="sponsored"]');
       if (a && loaded) gtag('event', 'click_oferta', { link_url: a.href, page_path: location.pathname });
+      const tg = e.target.closest?.('a[data-telegram]');
+      if (tg && loaded) gtag('event', 'click_telegram', { page_path: location.pathname });
     });
   };
 

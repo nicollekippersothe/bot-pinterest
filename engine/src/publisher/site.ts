@@ -36,6 +36,13 @@ const BRAND = 'Banca de Achadinhos';
 const GA_ID = /^G-[A-Z0-9]+$/.test(process.env.GA_MEASUREMENT_ID ?? '') ? process.env.GA_MEASUREMENT_ID! : '';
 const PINTEREST_URL = 'https://www.pinterest.com/achadosdobr/';
 /**
+ * Convite do canal do Telegram. `TELEGRAM_INVITE_URL` troca o endereço padrão. Link de bot (termina em `_bot`) é recusado: abriria conversa com o robô, não o canal.
+ */
+const TELEGRAM_URL = (() => {
+  const url = (process.env.TELEGRAM_INVITE_URL || 'https://t.me/bancadeachadinhos').trim();
+  return /^https:\/\/t\.me\/[\w+\/-]+$/.test(url) && !/_?bot\/?$/i.test(url) ? url : '';
+})();
+/**
  * Endereço público da vitrine. Nele a página inicial abre na raiz (rewrite em
  * `vercel.json`); o endereço antigo continua servindo os arquivos dos pins.
  */
@@ -302,6 +309,7 @@ function searchKey(text: string): string {
 
 const ICONS = {
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  send: '<path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="m21 3-11 10"/>',
   star: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor" stroke="none"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
@@ -546,6 +554,7 @@ function layout(meta: PageMeta, body: string, bodyClass = ''): string {
 ${body}
   </main>
   <a class="totop" href="#catalogo" data-totop>Voltar à busca</a>
+  ${telegramBand()}
   ${footer()}
   ${GA_ID ? consentBanner() : ''}
 </body>
@@ -558,7 +567,17 @@ function header(): string {
     <a class="wordmark" href="${SITE_PATH}/" aria-label="${BRAND}, página inicial">Banca de<span>Achadinhos</span></a>
     <p class="edition">Edição de ${EDITION}</p>
     <a class="site-header__pin" href="${PINTEREST_URL}" rel="noopener" target="_blank">${icon('pin')}<span>Pinterest</span></a>
+    ${TELEGRAM_URL ? `<a class="site-header__tg" href="${esc(TELEGRAM_URL)}" rel="noopener" target="_blank" data-telegram>${icon('send')}<span>Telegram</span></a>` : ''}
   </header>`;
+}
+
+/** Faixa de convite do canal, no pé de toda página. */
+function telegramBand(): string {
+  if (!TELEGRAM_URL) return '';
+  return `<aside class="tg-band" aria-label="Canal do Telegram">
+    <p class="tg-band__text"><span class="hand">Não perde nenhum achado</span> Os achados do dia chegam no Telegram, uns dez por dia. Entra, silencia quando quiser e sai com um toque.</p>
+    <a class="btn btn--blue" href="${esc(TELEGRAM_URL)}" rel="noopener" target="_blank" data-telegram>${icon('send')} Entrar no canal</a>
+  </aside>`;
 }
 
 function footer(): string {
@@ -570,6 +589,7 @@ function footer(): string {
       <a href="${SITE_PATH}/ofertas/">Ofertas por categoria</a>
       <a href="${SITE_PATH}/privacidade/">Privacidade</a>
       <a href="${PINTEREST_URL}" rel="noopener" target="_blank">Pinterest</a>
+      ${TELEGRAM_URL ? `<a href="${esc(TELEGRAM_URL)}" rel="noopener" target="_blank" data-telegram>Telegram</a>` : ''}
     </nav>
   </footer>`;
 }

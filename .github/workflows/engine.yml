@@ -106,6 +106,7 @@ jobs:
         run: npm run engine:site
         env:
           GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
+          TELEGRAM_INVITE_URL: ${{ vars.TELEGRAM_INVITE_URL }}
 
       - name: Commitar resultado
         run: |

@@ -153,8 +153,13 @@ o botão converte melhor que link solto na legenda.
 - `npm run engine:cron` roda o pipeline no `CRON_SCHEDULE` e evita sobreposição
   de ciclos.
 
-Uma oferta vira `posted` após o Telegram; quando a Fase 4 entrar, os dois canais
-publicam antes da marcação.
+Desde 11/12/2026 o canal (`@bancadeachadinhos`, público) tem cadência própria: workflow
+"Canal do Telegram" (`npm run engine:telegram:post`), 5 execuções x 2 ofertas = 10 por dia.
+Não muda o status da oferta, só grava `telegram_message_id` (que impede repetir). Ordem:
+vitrine (`feed_at`), mais recente primeiro; depois o estoque `pending`. O pipeline não publica
+mais no Telegram: marcar `posted` antes do feed tirava a oferta do Pinterest e da vitrine.
+O site mostra o convite (faixa no pé, topo e rodapé; evento GA `click_telegram`).
+`TELEGRAM_INVITE_URL` troca o link; link de bot (`_bot`) é recusado.
 
 ## 🛍️ Vitrine pública (`/achados/`)
 
