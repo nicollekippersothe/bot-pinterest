@@ -36,11 +36,10 @@ const BRAND = 'Banca de Achadinhos';
 const GA_ID = /^G-[A-Z0-9]+$/.test(process.env.GA_MEASUREMENT_ID ?? '') ? process.env.GA_MEASUREMENT_ID! : '';
 const PINTEREST_URL = 'https://www.pinterest.com/achadosdobr/';
 /**
- * Convite do canal do Telegram (`TELEGRAM_INVITE_URL`). Sem ele, nada de Telegram no
- * site. Link de bot (termina em `_bot`) é recusado: abriria conversa com o robô, não o canal.
+ * Convite do canal do Telegram. `TELEGRAM_INVITE_URL` troca o endereço padrão. Link de bot (termina em `_bot`) é recusado: abriria conversa com o robô, não o canal.
  */
 const TELEGRAM_URL = (() => {
-  const url = (process.env.TELEGRAM_INVITE_URL ?? '').trim();
+  const url = (process.env.TELEGRAM_INVITE_URL || 'https://t.me/bancadeachadinhos').trim();
   return /^https:\/\/t\.me\/[\w+\/-]+$/.test(url) && !/_?bot\/?$/i.test(url) ? url : '';
 })();
 /**

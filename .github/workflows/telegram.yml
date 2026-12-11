@@ -32,7 +32,8 @@ jobs:
       DATABASE_PATH: storage/affiliate.db
       PUBLIC_BASE_URL: https://bot-pinterest.vercel.app
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-      TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+      # O @ do canal é público; o secret só serve para trocar de canal.
+      TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID || '@bancadeachadinhos' }}
       TELEGRAM_POSTS_PER_RUN: ${{ github.event.inputs.posts || '2' }}
     steps:
       - uses: actions/checkout@v4
