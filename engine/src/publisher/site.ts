@@ -960,16 +960,42 @@ function categoryPage(items: SiteItem[], category: Category, baseUrl: string): s
   );
 }
 
+/**
+ * "Por que entrou na banca": só fatos tirados dos dados da oferta, comparados com
+ * a própria prateleira. Dá a cada página um texto que não existe na Shopee.
+ */
+function whyHere(item: SiteItem, items: SiteItem[]): string[] {
+  const shelf = items.filter((other) => other.category.slug === item.category.slug);
+  const reasons: string[] = [];
+  if (item.sold && shelf.length >= 4) {
+    const rank = [...shelf].sort(byPopularity).findIndex((other) => other.id === item.id) + 1;
+    if (rank > 0 && rank <= 3) reasons.push(`É o ${rank}º mais vendido entre os ${shelf.length} achados de ${item.category.name.toLowerCase()} da banca.`);
+    else if (item.sold >= 1000) reasons.push(`Já passou de ${soldLabel(item.sold)} na Shopee.`);
+  }
+  if (item.rating && item.rating >= 4.5) reasons.push(`Nota ${oneDecimal.format(item.rating)} de 5 dada por quem comprou na Shopee.`);
+  if (shelf.length >= 4) {
+    const cheaper = shelf.filter((other) => other.price < item.price).length;
+    if (cheaper === 0) reasons.push(`É o mais barato da prateleira de ${item.category.name.toLowerCase()}.`);
+    else if (cheaper / shelf.length <= 0.25) reasons.push(`Está entre os mais baratos da prateleira de ${item.category.name.toLowerCase()}.`);
+  }
+  if (item.originalPrice && item.discount >= 20) reasons.push(`Estava com ${item.discount}% de desconto no dia da consulta (de ${brl(item.originalPrice)} por ${brl(item.price)}).`);
+  return reasons.slice(0, 3);
+}
+
+/** Leva junto: primeiro a mesma prateleira, depois o que tem preço parecido. */
+function relatedItems(item: SiteItem, items: SiteItem[], limit = 6): SiteItem[] {
+  const others = items.filter((other) => other.id !== item.id);
+  const same = others.filter((other) => other.category.slug === item.category.slug).sort(byPopularity).slice(0, limit);
+  const near = others
+    .filter((other) => !same.includes(other))
+    .sort((a, b) => Math.abs(a.price - item.price) - Math.abs(b.price - item.price) || byPopularity(a, b))
+    .slice(0, limit - same.length);
+  return [...same, ...near];
+}
+
 function productPage(item: SiteItem, items: SiteItem[], baseUrl: string): string {
-  const related = items
-    .filter((other) => other.id !== item.id && other.category.slug === item.category.slug)
-    .sort(byPopularity)
-    .slice(0, 4);
-  const fill = items
-    .filter((other) => other.id !== item.id && !related.includes(other))
-    .sort(byPopularity)
-    .slice(0, 4 - related.length);
-  const more = [...related, ...fill];
+  const more = relatedItems(item, items);
+  const reasons = whyHere(item, items);
 
   const body = `
   <article class="product">
@@ -991,6 +1017,7 @@ function productPage(item: SiteItem, items: SiteItem[], baseUrl: string): string
         ${item.fullTitle !== item.title ? `<div class="facts__wide"><dt>Nome na Shopee</dt><dd>${esc(item.fullTitle)}</dd></div>` : ''}
       </dl>
       <p class="product__desc">${esc(item.description)}</p>
+      ${reasons.length ? `<section class="why" aria-labelledby="por-que-titulo"><h2 id="por-que-titulo">Por que entrou na <span class="hand">banca</span></h2><ul>${reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></section>` : ''}
     </div>
   </article>
 
