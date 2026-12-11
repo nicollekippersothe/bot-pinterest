@@ -173,6 +173,8 @@ export const config = {
    * marketplace. O preço não some: fica no título e na descrição, que a
    * plataforma mostra ao lado do pin.
    */
+  /** Gera um vídeo curto de cada pin para o feed (`PIN_VIDEO=false` desliga). */
+  pinVideo: process.env.PIN_VIDEO !== 'false',
   pinStyle: (process.env.PIN_STYLE ?? 'ambiente') as 'ambiente' | 'clean' | 'banner',
 
   /** Quantas ofertas publicar por ciclo — cadência conservadora evita bloqueio. */

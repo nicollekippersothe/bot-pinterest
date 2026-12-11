@@ -126,6 +126,13 @@ branca) não serve pra isso e cai no estilo `clean`. As fontes ficam em TTF em
 `engine/assets/fonts/` e os workflows as instalam: o sharp não lê WOFF2 e troca a
 fonte por uma comum sem avisar.
 
+Vídeo do pin (`processor/video.ts`, `PIN_VIDEO=false` desliga): o feed gera, com
+`ffmpeg`, 5 s de zoom lento sobre o pin pronto (720x1080, ~430 KB) e põe o link em
+`videoUrl` no `feed.json`; a imagem segue como capa. O MP4 é apagado de `public/pins/`
+quando o item sai da janela do feed, pra não inchar o repositório. Falha no vídeo não
+tira o pin do feed. O Make aceita vídeo (5 MB no plano gratuito), baixando pelo
+"HTTP Get a file"; o módulo de vídeo do Pinterest no Make ainda não foi testado.
+
 ### ⏳ Fase 4 — Publisher Pinterest
 
 **Decisão: usar a API oficial via Make, não Playwright.** A automação de login com

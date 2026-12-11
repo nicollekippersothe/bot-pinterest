@@ -4,6 +4,7 @@ import { config, PUBLIC_DIR, PUBLIC_PINS_DIR } from '../config/index.js';
 import { findById, listByStatus, updateOffer, type OfferRow } from '../database/offers.js';
 import { OFFER_STATUS } from '../database/schema.js';
 import { generatePin } from '../processor/image.js';
+import { buildPinVideo } from '../processor/video.js';
 import { logger } from '../utils/logger.js';
 import { writeRssFeed } from './rss.js';
 import { parseHashtags } from './telegram.js';
@@ -27,6 +28,11 @@ export interface FeedItem {
   pinterestDescription: string;
   /** URL pública do pin 1000x1500. */
   imageUrl: string;
+  /**
+   * URL pública do vídeo 720x1080 (zoom lento sobre o pin), ou null se não foi
+   * gerado. A imagem continua servindo de capa do pin em vídeo.
+   */
+  videoUrl?: string | null;
   /** Link de afiliado rastreado. */
   link: string;
   /** Quando entrou no feed (ISO 8601), para filtros por data no Make. */
@@ -64,7 +70,13 @@ export function buildPinterestDescription(offer: OfferRow, maxLength = 800): str
   return combined.length <= maxLength ? combined : combined.slice(0, maxLength - 3).trimEnd() + '…';
 }
 
-function toFeedItem(offer: OfferRow, fileName: string, feedAt: string): FeedItem {
+function toFeedItem(
+  offer: OfferRow,
+  fileName: string,
+  feedAt: string,
+  videoName: string | null = null,
+): FeedItem {
+  const base = config.publicBaseUrl.replace(/\/+$/, '');
   return {
     id: offer.id,
     feedAt,
@@ -72,7 +84,8 @@ function toFeedItem(offer: OfferRow, fileName: string, feedAt: string): FeedItem
     description: offer.pin_description ?? '',
     hashtags: parseHashtags(offer.hashtags),
     pinterestDescription: buildPinterestDescription(offer),
-    imageUrl: `${config.publicBaseUrl.replace(/\/+$/, '')}/pins/${fileName}`,
+    imageUrl: `${base}/pins/${fileName}`,
+    videoUrl: videoName ? `${base}/pins/${videoName}` : null,
     link: offer.affiliate_url,
     price: offer.price,
     originalPrice: offer.original_price,
@@ -158,8 +171,12 @@ export async function publishFeed(limit = config.publishBatchSize): Promise<Feed
     const fileName = path.basename(pinPath);
     fs.copyFileSync(pinPath, path.join(PUBLIC_PINS_DIR, fileName));
 
+    const videoPath = config.pinVideo ? await buildPinVideo(pinPath) : null;
+    const videoName = videoPath ? path.basename(videoPath) : null;
+    if (videoPath && videoName) fs.copyFileSync(videoPath, path.join(PUBLIC_PINS_DIR, videoName));
+
     const feedAt = new Date().toISOString();
-    added.push(toFeedItem(offer, fileName, feedAt));
+    added.push(toFeedItem(offer, fileName, feedAt, videoName));
     updateOffer(offer.id, { feed_at: feedAt });
   }
 
@@ -177,10 +194,23 @@ export async function publishFeed(limit = config.publishBatchSize): Promise<Feed
   fs.mkdirSync(PUBLIC_DIR, { recursive: true });
   fs.writeFileSync(feedPath(), JSON.stringify(feed, null, 2));
   writeRssFeed(feed);
+  pruneVideos(feed);
 
   logger.success(`Feed atualizado: +${added.length} pin(s), ${feed.length} na janela`);
   logger.info(`Publique com: npm run build && vercel --prod (ou git push, se houver deploy automático)`);
   return feed;
+}
+
+/**
+ * Apaga os vídeos que saíram da janela do feed. A essa altura o Make já os
+ * publicou, e manter cada MP4 no repositório faria `public/pins/` crescer ~4 MB
+ * por dia. As imagens ficam: a vitrine e o pin já publicado apontam para elas.
+ */
+function pruneVideos(feed: FeedItem[]): void {
+  const keep = new Set(feed.map((item) => item.videoUrl?.split('/').pop()).filter(Boolean));
+  for (const name of fs.readdirSync(PUBLIC_PINS_DIR)) {
+    if (name.endsWith('.mp4') && !keep.has(name)) fs.rmSync(path.join(PUBLIC_PINS_DIR, name));
+  }
 }
 
 function feedPath(): string {
