@@ -42,6 +42,7 @@ try {
     if (copy.source === 'template') continue;
     updateOffer(row.id, {
       pin_title: copy.pinTitle,
+      pin_headline: copy.pinHeadline,
       pin_description: copy.pinDescription,
       hashtags: JSON.stringify(copy.hashtags),
       telegram_caption: copy.telegramCaption,

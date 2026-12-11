@@ -173,7 +173,7 @@ export const config = {
    * marketplace. O preço não some: fica no título e na descrição, que a
    * plataforma mostra ao lado do pin.
    */
-  pinStyle: (process.env.PIN_STYLE ?? 'clean') as 'clean' | 'banner',
+  pinStyle: (process.env.PIN_STYLE ?? 'ambiente') as 'ambiente' | 'clean' | 'banner',
 
   /** Quantas ofertas publicar por ciclo — cadência conservadora evita bloqueio. */
   publishBatchSize: asInt(process.env.PUBLISH_BATCH_SIZE, 3),

@@ -22,6 +22,8 @@ export interface OfferRow {
   search_term: string | null;
   status: OfferStatus;
   pin_title: string | null;
+  /** Frase curta de benefício escrita sobre a foto do pin. */
+  pin_headline: string | null;
   pin_description: string | null;
   /** Array de hashtags serializado em JSON. */
   hashtags: string | null;
@@ -163,6 +165,7 @@ type OfferUpdate = Partial<
     OfferRow,
     | 'status'
     | 'pin_title'
+    | 'pin_headline'
     | 'pin_description'
     | 'hashtags'
     | 'telegram_caption'

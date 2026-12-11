@@ -118,6 +118,14 @@ resolução e link de afiliado, tudo normalizado no contrato `MinedOffer`.
 A faixa de preço usa SVG com `DejaVu Sans` e alternativas; em uma máquina sem
 fontes instaladas o texto não renderiza — instale `fonts-dejavu-core`.
 
+Estilo padrão do pin (`PIN_STYLE=ambiente`, desde 11/12/2026): foto de cena no pin
+inteiro, frase de benefício à mão (Gochi Hand, branca) no topo e "BANCA DE ACHADINHOS"
+no pé. A frase vem da coluna `pin_headline` (campo `pinHeadline` do copywriter, até 32
+caracteres, sem inventar); sem IA, usa o começo do título. Foto de catálogo (moldura
+branca) não serve pra isso e cai no estilo `clean`. As fontes ficam em TTF em
+`engine/assets/fonts/` e os workflows as instalam: o sharp não lê WOFF2 e troca a
+fonte por uma comum sem avisar.
+
 ### ⏳ Fase 4 — Publisher Pinterest
 
 **Decisão: usar a API oficial via Make, não Playwright.** A automação de login com

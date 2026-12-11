@@ -63,7 +63,9 @@ jobs:
           cache: npm
 
       - name: Instalar fontes
-        run: sudo apt-get update && sudo apt-get install -y fonts-dejavu-core
+        run: |
+          sudo apt-get update && sudo apt-get install -y fonts-dejavu-core
+          mkdir -p ~/.local/share/fonts && cp engine/assets/fonts/*.ttf ~/.local/share/fonts/ && fc-cache -f
 
       - run: npm ci
 

@@ -19,17 +19,19 @@ export async function processOffer(offer: OfferRow): Promise<ProcessedOffer> {
   const copy: GeneratedCopy = written
     ? {
         pinTitle: offer.pin_title ?? offer.title,
+        pinHeadline: offer.pin_headline ?? buildFallbackCopy(offer).pinHeadline,
         pinDescription: offer.pin_description ?? '',
         hashtags: offer.hashtags ? (JSON.parse(offer.hashtags) as string[]) : [],
         telegramCaption: offer.telegram_caption ?? '',
         source: offer.copy_source as GeneratedCopy['source'],
       }
     : await generateCopy(offer).catch(() => buildFallbackCopy(offer));
-  const pin = await generatePin(offer);
+  const pin = await generatePin({ ...offer, pin_headline: copy.pinHeadline });
 
   updateOffer(offer.id, {
     status: OFFER_STATUS.PROCESSED,
     pin_title: copy.pinTitle,
+    pin_headline: copy.pinHeadline,
     pin_description: copy.pinDescription,
     hashtags: JSON.stringify(copy.hashtags),
     telegram_caption: copy.telegramCaption,

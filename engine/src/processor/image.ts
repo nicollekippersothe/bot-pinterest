@@ -233,7 +233,9 @@ export async function buildPinImage(offer: OfferRow, imageBuffer: Buffer): Promi
   const composed =
     config.pinStyle === 'clean'
       ? await buildCleanPin(imageBuffer)
-      : await buildBannerPin(offer, imageBuffer);
+      : config.pinStyle === 'ambiente'
+        ? ((await buildAmbientePin(offer, imageBuffer)) ?? (await buildCleanPin(imageBuffer)))
+        : await buildBannerPin(offer, imageBuffer);
 
   fs.mkdirSync(IMAGES_DIR, { recursive: true });
   const fileName = `${offer.id}-${slugify(offer.title, 40) || 'pin'}.jpg`;
@@ -267,4 +269,78 @@ export async function generatePin(offer: OfferRow): Promise<PinImageResult> {
   }
   const buffer = await downloadImage(offer.image_url);
   return buildPinImage(offer, buffer);
+}
+
+/* ------------------------------------------------------------------ estilo banca */
+
+const HAND = 'Gochi Hand';
+const SANS = 'Familjen Grotesk';
+
+/**
+ * Frase do pin: a chamada de benefício (`pin_headline`) quando existe; senão o
+ * começo do título, que é dado real e nunca promete o que o produto não faz.
+ */
+export function pinHeadline(offer: OfferRow): string {
+  if (offer.pin_headline?.trim()) return offer.pin_headline.trim();
+  return offer.title.split(/\s+/).slice(0, 6).join(' ');
+}
+
+/**
+ * Pin ambientado: a foto de cena ocupa o pin inteiro, com a frase de benefício
+ * escrita à mão em branco sobre um degradê suave e a marca pequena no pé.
+ * Só serve para foto ambientada; foto de catálogo (moldura branca) devolve null
+ * e o pin cai no estilo `clean`.
+ *
+ * A fonte à mão precisa estar instalada como TTF (`engine/assets/fonts/`): o
+ * renderizador de SVG do sharp não lê WOFF2 e cai numa fonte comum sem avisar.
+ */
+export async function buildAmbientePin(
+  offer: OfferRow,
+  source: Buffer,
+): Promise<Buffer | null> {
+  const W = PIN_WIDTH;
+  const H = PIN_HEIGHT;
+  if ((await measureBorderWhite(sharp(source))) > CATALOG_BORDER_WHITE) return null;
+
+  const photo = await sharp(source)
+    .resize(W, H, { fit: 'cover', position: sharp.strategy.attention })
+    .modulate({ brightness: 1.03, saturation: 1.05 })
+    .toBuffer();
+
+  const lines = wrapTitle(pinHeadline(offer), 16, 3);
+  const size = 112;
+  const lineH = size * 1.0;
+  const top = 150;
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+    <defs>
+      <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#000" stop-opacity="0.55"/>
+        <stop offset="1" stop-color="#000" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="foot" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#000" stop-opacity="0"/>
+        <stop offset="1" stop-color="#000" stop-opacity="0.45"/>
+      </linearGradient>
+      <filter id="sh" x="-10%" y="-10%" width="120%" height="140%">
+        <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#000" flood-opacity="0.45"/>
+      </filter>
+    </defs>
+    <rect width="${W}" height="${top + lineH * lines.length + 160}" fill="url(#top)"/>
+    <rect y="${H - 220}" width="${W}" height="220" fill="url(#foot)"/>
+    <g filter="url(#sh)">
+      ${lines
+        .map(
+          (line, i) =>
+            `<text x="${W / 2}" y="${top + size * 0.8 + i * lineH}" text-anchor="middle" font-family="${HAND}" font-size="${size}" fill="#ffffff">${escapeXml(line)}</text>`,
+        )
+        .join('')}
+      <text x="${W / 2}" y="${H - 60}" text-anchor="middle" font-family="${SANS}" font-weight="bold" font-size="30" letter-spacing="2" fill="#ffffff">BANCA DE ACHADINHOS</text>
+    </g>
+  </svg>`;
+
+  return sharp(photo)
+    .composite([{ input: Buffer.from(svg), left: 0, top: 0 }])
+    .jpeg({ quality: 90, chromaSubsampling: '4:4:4' })
+    .toBuffer();
 }

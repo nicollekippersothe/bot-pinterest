@@ -6,10 +6,13 @@ import type { OfferRow } from '../database/offers.js';
 /** Limites reais do Pinterest — o modelo é instruído a respeitá-los. */
 export const PIN_TITLE_MAX = 100;
 export const PIN_DESCRIPTION_MAX = 500;
+export const PIN_HEADLINE_MAX = 32;
 
 export interface GeneratedCopy {
   /** Título com gatilho mental, até 100 caracteres. */
   pinTitle: string;
+  /** Frase escrita sobre a foto do pin, até 32 caracteres. */
+  pinHeadline: string;
   /** Descrição focada em conversão e SEO, até 500 caracteres. */
   pinDescription: string;
   /** Hashtags já normalizadas com "#". */
@@ -27,6 +30,10 @@ const COPY_SCHEMA = {
       type: 'string',
       description: `Título do pin em português do Brasil, com gatilho mental, máximo ${PIN_TITLE_MAX} caracteres. Sem aspas.`,
     },
+    pinHeadline: {
+      type: 'string',
+      description: `Frase curta escrita sobre a foto do pin, máximo ${PIN_HEADLINE_MAX} caracteres. Diz o uso ou o resultado do produto em linguagem de casa (ex.: "Cantinho do café organizado", "Mesa da ceia pronta"). Sem nome de marca, sem preço, sem emoji, sem ponto final. Só use o que está nos dados.`,
+    },
     pinDescription: {
       type: 'string',
       description: `Descrição do pin em português do Brasil, focada em conversão e otimizada para busca, máximo ${PIN_DESCRIPTION_MAX} caracteres. Sem hashtags aqui.`,
@@ -42,7 +49,7 @@ const COPY_SCHEMA = {
         'Chamada curta para canal de achadinhos no Telegram, com emojis e call to action. Máximo 400 caracteres. NÃO inclua preço nem link: o bot adiciona o bloco de preço e o botão de compra automaticamente.',
     },
   },
-  required: ['pinTitle', 'pinDescription', 'hashtags', 'telegramCaption'],
+  required: ['pinTitle', 'pinHeadline', 'pinDescription', 'hashtags', 'telegramCaption'],
   additionalProperties: false,
 } as const;
 
@@ -166,6 +173,8 @@ export function buildFallbackCopy(offer: OfferRow): GeneratedCopy {
 
   return {
     pinTitle,
+    // Sem IA não há como saber o benefício: o começo do título é dado real.
+    pinHeadline: truncate(offer.title.split(/\s+/).slice(0, 4).join(' '), PIN_HEADLINE_MAX),
     pinDescription: truncate(descriptionParts.join(' '), PIN_DESCRIPTION_MAX),
     hashtags,
     telegramCaption,
@@ -185,6 +194,10 @@ function fromParsed(offer: OfferRow, parsed: Record<string, unknown>, source: Ge
   const fallback = buildFallbackCopy(offer);
   return {
     pinTitle: truncate(String(parsed.pinTitle ?? fallback.pinTitle), PIN_TITLE_MAX),
+    pinHeadline: truncate(
+      String(parsed.pinHeadline ?? fallback.pinHeadline).replace(/[.!]+$/, ''),
+      PIN_HEADLINE_MAX,
+    ),
     pinDescription: truncate(String(parsed.pinDescription ?? fallback.pinDescription), PIN_DESCRIPTION_MAX),
     hashtags: hashtags.length > 0 ? hashtags : fallback.hashtags,
     telegramCaption: String(parsed.telegramCaption ?? fallback.telegramCaption).trim(),
@@ -233,11 +246,12 @@ async function generateWithGemini(offer: OfferRow): Promise<GeneratedCopy> {
           type: 'object',
           properties: {
             pinTitle: { type: 'string', description: COPY_SCHEMA.properties.pinTitle.description },
+            pinHeadline: { type: 'string', description: COPY_SCHEMA.properties.pinHeadline.description },
             pinDescription: { type: 'string', description: COPY_SCHEMA.properties.pinDescription.description },
             hashtags: { type: 'array', items: { type: 'string' }, description: COPY_SCHEMA.properties.hashtags.description },
             telegramCaption: { type: 'string', description: COPY_SCHEMA.properties.telegramCaption.description },
           },
-          required: ['pinTitle', 'pinDescription', 'hashtags', 'telegramCaption'],
+          required: ['pinTitle', 'pinHeadline', 'pinDescription', 'hashtags', 'telegramCaption'],
         },
       },
     }),
