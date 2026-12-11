@@ -6,7 +6,6 @@ import { countByStatus, listByStatus } from './database/offers.js';
 import { OFFER_STATUS } from './database/schema.js';
 import { mineAndStore } from './miner/index.js';
 import { processPending } from './processor/index.js';
-import { publishProcessed } from './publisher/index.js';
 import { logger } from './utils/logger.js';
 
 /**
@@ -42,11 +41,11 @@ export async function runPipeline(): Promise<void> {
     logger.info(`✎ ${item.copy.pinTitle} — ${item.copy.hashtags.join(' ')}`);
   }
 
-  // TODO Fase 4: publicar no Pinterest via Playwright (sessão persistente).
-  const published = await publishProcessed(config.publishBatchSize);
-
+  // O Telegram tem cadência própria (npm run engine:telegram:post, várias vezes ao
+  // dia). Publicar aqui marcava a oferta como `posted` antes do feed, e ela nunca
+  // chegava ao Pinterest nem à vitrine.
   const ready = listByStatus(OFFER_STATUS.PROCESSED);
-  logger.info(`Publicadas: ${published.length} | ainda na fila: ${ready.length}`);
+  logger.info(`Prontas: ${ready.length}`);
   logger.debug('Totais por status:', countByStatus());
 
   logger.success(`Pipeline finalizado em ${((Date.now() - started) / 1000).toFixed(1)}s`);

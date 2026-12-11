@@ -320,6 +320,15 @@ button, input, select { font: inherit; color: inherit; }
 .how h2 .hand { color: var(--blue); font-size: 1.1em; }
 .how__text { display: grid; gap: 14px; max-width: 62ch; }
 
+.tg-band {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap;
+  padding: 28px var(--gutter); background: var(--sky); border-top: var(--rule); border-bottom: var(--rule);
+}
+.tg-band__text { max-width: 58ch; font-size: 1.05rem; }
+.tg-band__text .hand { display: block; font-family: var(--hand); font-size: 1.7rem; color: var(--blue); line-height: 1.1; }
+.site-header__tg { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; font-size: 0.9rem; text-decoration: none; }
+.site-header__tg:hover span { text-decoration: underline; }
+
 .site-footer {
   display: flex; justify-content: space-between; gap: 12px 32px; flex-wrap: wrap;
   padding: 22px var(--gutter) calc(22px + env(safe-area-inset-bottom)); font-size: 0.85rem;

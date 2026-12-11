@@ -212,3 +212,26 @@ export function countByStatus(): Record<string, number> {
     .all() as { status: string; total: number }[];
   return Object.fromEntries(rows.map((row) => [row.status, row.total]));
 }
+
+/**
+ * Próximas ofertas para o canal do Telegram, que tem cadência própria (bem maior
+ * que a do Pinterest) e não mexe no status: o que já está na vitrine vai primeiro,
+ * do mais recente para o mais antigo; quando acabar, entra o estoque do catálogo.
+ */
+export function listNextForTelegram(limit: number): OfferRow[] {
+  const db = getDb();
+  const showcase = db
+    .prepare(
+      `SELECT * FROM offers WHERE telegram_message_id IS NULL AND feed_at IS NOT NULL
+       AND status != ? ORDER BY feed_at DESC LIMIT ?`,
+    )
+    .all(OFFER_STATUS.FAILED, limit) as OfferRow[];
+  if (showcase.length >= limit) return showcase;
+  const stock = db
+    .prepare(
+      `SELECT * FROM offers WHERE telegram_message_id IS NULL AND status = ?
+       ORDER BY sold DESC NULLS LAST, rating DESC NULLS LAST LIMIT ?`,
+    )
+    .all(OFFER_STATUS.PENDING, limit - showcase.length) as OfferRow[];
+  return [...showcase, ...stock];
+}

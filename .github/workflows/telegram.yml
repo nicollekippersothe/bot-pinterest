@@ -1,0 +1,62 @@
+name: Canal do Telegram
+
+# Cadência própria do canal: 5 execuções x 2 ofertas = 10 posts por dia,
+# espalhados entre 8h e 21h (Brasília). Não mexe no Pinterest nem na vitrine:
+# só publica e grava o id da mensagem no banco, para não repetir produto.
+on:
+  schedule:
+    - cron: '7 11 * * *'   # 08h07
+    - cron: '37 14 * * *'  # 11h37
+    - cron: '17 17 * * *'  # 14h17
+    - cron: '47 20 * * *'  # 17h47
+    - cron: '27 23 * * *'  # 20h27
+  workflow_dispatch:
+    inputs:
+      posts:
+        description: 'Quantas ofertas publicar agora'
+        required: false
+        default: '2'
+
+# Divide o grupo com a engine: as duas escrevem no mesmo banco.
+concurrency:
+  group: engine
+  cancel-in-progress: false
+
+jobs:
+  postar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      DATABASE_PATH: storage/affiliate.db
+      PUBLIC_BASE_URL: https://bot-pinterest.vercel.app
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+      TELEGRAM_POSTS_PER_RUN: ${{ github.event.inputs.posts || '2' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      # O pin desenha o preço em SVG: sem fonte, o texto não aparece.
+      - name: Instalar fontes
+        run: sudo apt-get update && sudo apt-get install -y fonts-dejavu-core
+
+      - run: npm ci
+
+      - name: Publicar no canal
+        run: npm run engine:telegram:post
+
+      - name: Commitar banco
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add storage/affiliate.db
+          if git diff --staged --quiet; then exit 0; fi
+          git commit -m "chore(engine): posts do canal do Telegram [skip ci]"
+          git pull --rebase origin ${{ github.ref_name }}
+          git push origin HEAD:${{ github.ref_name }}
