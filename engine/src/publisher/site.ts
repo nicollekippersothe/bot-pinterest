@@ -254,6 +254,22 @@ export function shortTitle(title: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/**
+ * Título da aba e do Google na página do produto: nome + preço em até 60
+ * caracteres, que é onde o Google corta. Encurta o nome por palavra, sem a marca.
+ */
+export function productPageTitle(name: string, price: number): string {
+  const suffix = ` por ${brl(price)}`;
+  const max = 60 - suffix.length;
+  let text = name;
+  if (text.length > max) {
+    const words = text.split(' ');
+    while (words.length > 1 && words.join(' ').length > max) words.pop();
+    text = words.join(' ').replace(/(\s+(de|do|da|dos|das|com|para|e|em|c\/|\d+[.,]?))+$/iu, '');
+  }
+  return `${text}${suffix}`;
+}
+
 const DEDUPE_STOP = new Set('de do da dos das com para e em o a os as kit jogo conjunto pcs pçs un unidades x c'.split(' '));
 
 /** Primeiras palavras que dizem o que o produto é, sem número nem conectivo. */
@@ -1056,7 +1072,7 @@ function productPage(item: SiteItem, items: SiteItem[], baseUrl: string): string
 
   return layout(
     {
-      title: `${item.title} por ${brl(item.price)} · ${BRAND}`,
+      title: productPageTitle(item.title, item.price),
       description: metaDescription(item.description),
       canonical: `${baseUrl}${item.path}`,
       jsonLd: {
