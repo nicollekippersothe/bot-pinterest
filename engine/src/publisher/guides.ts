@@ -14,6 +14,16 @@ export interface GuideItem {
   price: number;
   searchTerm: string | null;
   category: { slug: string };
+  rating?: number | null;
+  sold?: number | null;
+  discount?: number;
+}
+
+/** Bloco extra de texto, para guias de orientação (como comprar, cupom). */
+export interface GuideSection {
+  title: string;
+  paragraphs?: string[];
+  list?: string[];
 }
 
 export interface Guide {
@@ -27,6 +37,10 @@ export interface Guide {
   intro: string[];
   /** Dicas curtas, em lista. */
   tips: string[];
+  /** Seções de texto entre a introdução e as dicas. */
+  sections?: GuideSection[];
+  /** Links internos ao fim do texto. */
+  links?: { href: string; label: string }[];
   heading: string;
   includes: (item: GuideItem) => boolean;
 }
@@ -204,5 +218,92 @@ export const GUIDES: Guide[] = [
       !FURNITURE.test(item.fullTitle) &&
       /banheiro|shampoo|papel higi[eê]nico|escova de dente|porta escova/i.test(item.fullTitle) &&
       /organiz|suporte|porta|prateleira|nicho|gaveteiro|cesto/i.test(item.fullTitle),
+  },
+  {
+    slug: 'como-comprar-na-shopee',
+    name: 'Como comprar na Shopee sem cair em cilada',
+    metaTitle: 'Como comprar na Shopee: avaliações, loja e frete',
+    description: 'Como comprar na Shopee com segurança: como ler as avaliações, escolher a loja, conferir frete e prazo e pagar com pix, cartão ou boleto.',
+    intro: [
+      'A Shopee tem o mesmo produto vendido por dezenas de lojas, com preço, prazo e qualidade bem diferentes. O anúncio mais barato nem sempre é o melhor negócio, e quase sempre dá para saber antes de pagar.',
+      'Este é o roteiro que usamos para escolher o que entra na banca. Leva dois minutos por produto.',
+    ],
+    sections: [
+      {
+        title: 'Leia as avaliações do jeito certo',
+        list: [
+          'Filtre pelas avaliações com foto ou vídeo: mostram o produto que chegou, não o da foto do anúncio.',
+          'Leia as de 1 e 2 estrelas. Se a reclamação se repete (tamanho errado, material fino, peça faltando), conte com ela.',
+          'Desconfie de nota alta com poucas avaliações ou de muitas avaliações curtas e iguais.',
+          'Olhe o número de vendidos: muita venda e nota acima de 4,7 é um bom sinal.',
+        ],
+      },
+      {
+        title: 'Escolha a loja',
+        list: [
+          'Na página da loja aparecem a nota, o tempo de resposta no chat e há quanto tempo ela vende.',
+          'Loja oficial da marca (Shopee Mall) costuma custar um pouco mais, mas é o caminho mais seguro para eletrônico, perfume e cosmético.',
+          'Pergunte no chat antes de comprar se faltar medida, voltagem ou cor. Loja que responde rápido costuma resolver problema rápido também.',
+        ],
+      },
+      {
+        title: 'Frete, prazo e pagamento',
+        list: [
+          'Compare o preço com o frete já somado: produto barato com frete caro sai mais caro que o concorrente.',
+          'Confira de onde o produto sai. Vendedor no Brasil entrega em dias, importado pode levar semanas.',
+          'Pix, cartão (com ou sem parcelamento) e boleto aparecem na tela de pagamento; as condições mudam por produto e por loja.',
+          'O pagamento fica retido pela Shopee até você confirmar que recebeu. Não confirme antes de abrir e conferir o pacote.',
+        ],
+      },
+    ],
+    tips: [
+      'Tire print do anúncio antes de comprar: ajuda se precisar abrir reclamação.',
+      'Grave a abertura do pacote em produto mais caro.',
+      'Se o produto veio errado ou com defeito, peça devolução pelo app dentro do prazo, antes de confirmar o recebimento.',
+    ],
+    links: [
+      { href: '/achados/g/cupom-e-frete-gratis-na-shopee/', label: 'Cupom e frete grátis na Shopee: onde achar' },
+      { href: '/achados/ofertas/', label: 'Ofertas da Shopee por categoria' },
+    ],
+    heading: 'Bem avaliados na <span class="hand">banca</span>',
+    includes: (item) => (item.rating ?? 0) >= 4.8 && (item.sold ?? 0) >= 1000,
+  },
+  {
+    slug: 'cupom-e-frete-gratis-na-shopee',
+    name: 'Cupom e frete grátis na Shopee: onde achar',
+    metaTitle: 'Cupom Shopee e frete grátis: onde achar no app',
+    description: 'Onde encontrar cupom de desconto e frete grátis na Shopee: área de cupons, cupom da loja, moedas e datas de promoção. Sem código falso.',
+    intro: [
+      'Não publicamos código de cupom: eles mudam toda hora, muitos são só para alguns usuários e lista de código antigo mais atrapalha que ajuda. O que dá para fazer é saber onde a própria Shopee mostra os cupons que valem para você.',
+    ],
+    sections: [
+      {
+        title: 'Onde ficam os cupons',
+        list: [
+          'Na área de cupons do app (em "Eu", nos seus cupons), com os descontos e fretes grátis que já estão na sua conta.',
+          'Na página do produto e da loja: muitas lojas oferecem cupom próprio, que você precisa pegar antes de pôr no carrinho.',
+          'Na tela de pagamento, onde o app sugere o melhor cupom para aquele pedido. Confira antes de fechar.',
+        ],
+      },
+      {
+        title: 'Frete grátis',
+        list: [
+          'O cupom de frete grátis costuma ter valor mínimo de pedido. Juntar itens da mesma loja ajuda a chegar nele.',
+          'Nas datas de promoção (as datas iguais, como 11.11 e 12.12) a Shopee costuma liberar mais cupons de frete.',
+          'As moedas Shopee, ganhas em compras e jogos do app, viram desconto na hora de pagar.',
+        ],
+      },
+    ],
+    tips: [
+      'Pegue o cupom antes de pôr no carrinho: alguns acabam em minutos nas datas de promoção.',
+      'Compare o preço com o cupom já aplicado entre lojas diferentes do mesmo produto.',
+      'Desconfie de site ou perfil que pede login ou dados do cartão para liberar cupom.',
+    ],
+    links: [
+      { href: '/achados/ofertas/', label: 'Ofertas da Shopee por categoria' },
+      { href: '/achados/g/como-comprar-na-shopee/', label: 'Como comprar na Shopee sem cair em cilada' },
+    ],
+    heading: 'Até R$20 para completar o <span class="hand">frete</span>',
+    includes: (item) => item.price <= 20 && (item.rating ?? 0) >= 4.7,
   },
 ];

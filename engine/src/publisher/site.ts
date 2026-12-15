@@ -811,8 +811,15 @@ function guidePage(items: SiteItem[], guide: Guide, baseUrl: string): string {
   </section>
   <article class="prose prose--guide">
     ${guide.intro.map((p) => `<p>${esc(p)}</p>`).join('\n    ')}
+    ${(guide.sections ?? [])
+      .map(
+        (section) =>
+          `<h2>${esc(section.title)}</h2>${(section.paragraphs ?? []).map((p) => `<p>${esc(p)}</p>`).join('')}${section.list ? `<ul>${section.list.map((li) => `<li>${esc(li)}</li>`).join('')}</ul>` : ''}`,
+      )
+      .join('\n    ')}
     <h2>Dicas antes de comprar</h2>
     <ul>${guide.tips.map((tip) => `<li>${esc(tip)}</li>`).join('')}</ul>
+    ${guide.links?.length ? `<p>Leia também: ${guide.links.map((link) => `<a href="${link.href}">${esc(link.label)}</a>`).join(' · ')}</p>` : ''}
   </article>
   <section class="catalog catalog--more" aria-labelledby="guia-titulo">
     <div class="catalog__head"><h2 class="catalog__title" id="guia-titulo">${guide.heading}</h2></div>
@@ -970,11 +977,11 @@ function homePage(items: SiteItem[], baseUrl: string): string {
   return layout(
     {
       title: isChristmasSeason()
-        ? `Achadinhos da Shopee e achados de Natal · ${BRAND}`
-        : `${BRAND} · O catálogo dos achados baratinhos da Shopee`,
+        ? `Achadinhos da Shopee e de Natal, com canal no Telegram`
+        : `Achadinhos da Shopee todo dia, com canal no Telegram · ${BRAND}`,
       description: isChristmasSeason()
-        ? `Achadinhos da Shopee escolhidos todo dia, com achados de Natal: ${items.length} produtos a partir de ${brl(cheapest.price)}, preço com data e link direto para a loja.`
-        : `${items.length} achados úteis da Shopee a partir de ${brl(cheapest.price)}, escolhidos todo dia. Preço com data da consulta e link direto para a loja.`,
+        ? `Achadinhos da Shopee escolhidos todo dia, com achados de Natal: ${items.length} produtos a partir de ${brl(cheapest.price)}, preço com data e canal no Telegram.`
+        : `${items.length} achadinhos úteis da Shopee a partir de ${brl(cheapest.price)}, escolhidos todo dia. Preço com data, link direto e canal no Telegram.`,
       canonical: `${baseUrl}/`,
       image: `${baseUrl}${SITE_PATH}/og/home.jpg?v=${cheapest.id}`,
       jsonLd: {
