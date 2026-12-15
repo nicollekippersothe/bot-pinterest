@@ -138,6 +138,9 @@ interface Collection {
   blurb: string;
   heading: string;
   includes: (item: SiteItem) => boolean;
+  /** Título e começo da descrição para o Google, com o termo que as pessoas buscam. */
+  metaTitle?: string;
+  metaLead?: string;
   /** Fora da época a coleção não aparece. */
   active?: () => boolean;
 }
@@ -152,6 +155,8 @@ const COLLECTIONS: Collection[] = [
     label: 'Natal',
     blurb: 'Enfeites, luzes e mesa posta para a festa.',
     heading: 'Para enfeitar o <span class="hand">Natal</span>',
+    metaTitle: 'Achadinhos de Natal da Shopee: enfeites e luzes',
+    metaLead: 'Achados de Natal da Shopee: enfeites, pisca-pisca, cascata de LED, Papai Noel e mesa posta.',
     includes: (item) => KEYWORDS.natal.includes(item.searchTerm ?? '') || /natal|natalin|papai noel|pisca[ -]?pisca|guirlanda/i.test(item.title),
     active: () => isChristmasSeason(),
   },
@@ -252,6 +257,23 @@ export function shortTitle(title: string): string {
     .map((word) => (word.length > 3 && word === word.toUpperCase() && /\p{L}/u.test(word) ? word.charAt(0) + word.slice(1).toLowerCase() : word))
     .join(' ');
   return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
+ * Nome para o título do Google: o trecho inicial do título da Shopee, mais
+ * longo que o da vitrine (que para em 7 palavras), para casar com a busca
+ * ("porta skincare", "cascata de natal 10 metros"). Sem contagem de kit.
+ */
+export function seoName(item: { title: string; fullTitle: string }): string {
+  const text = cleanTitle(item.fullTitle)
+    .split(/\s[-|–]\s|,\s|\s\(/)[0]
+    .replace(/\b\d+(\s?(\/|-|e|a)\s?\d+)+\b\s*/gu, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+    .split(' ')
+    .map((word) => (word.length > 3 && word === word.toUpperCase() && /\p{L}/u.test(word) ? word.charAt(0) + word.slice(1).toLowerCase() : word))
+    .join(' ');
+  return text.length > item.title.length ? text.charAt(0).toUpperCase() + text.slice(1) : item.title;
 }
 
 /**
@@ -503,6 +525,16 @@ function metaDescription(text: string): string {
   const sentence = cut.lastIndexOf('. ');
   if (sentence > 80) return cut.slice(0, sentence + 1);
   return `${cut.slice(0, cut.lastIndexOf(' '))}…`;
+}
+
+/**
+ * Meta description do produto: preço e desconto primeiro, que é o que faz
+ * clicar numa busca de achadinho, depois o texto da oferta.
+ */
+function productMetaDescription(item: SiteItem): string {
+  const off = item.discount > 0 ? ` com ${item.discount}% de desconto` : '';
+  const lead = `${brl(item.price)} na Shopee${off} (preço visto em ${item.checkedAt}).`;
+  return metaDescription(`${lead} ${stripFiller(item.description)}`);
 }
 
 /** Foto tratada do achado do hero (o mais barato) em JPEG, que todo app de mensagem lê. */
@@ -890,8 +922,8 @@ function collectionPage(items: SiteItem[], collection: Collection, baseUrl: stri
 `;
   return layout(
     {
-      title: `${collection.name} · ${BRAND}`,
-      description: `${collection.blurb} ${shown.length} achados da Shopee a partir de ${brl(Math.min(...shown.map((i) => i.price)))}.`,
+      title: collection.metaTitle ? `${collection.metaTitle} · ${BRAND}` : `${collection.name} · ${BRAND}`,
+      description: `${collection.metaLead ?? collection.blurb} ${shown.length} achados da Shopee a partir de ${brl(Math.min(...shown.map((i) => i.price)))}.`,
       canonical: `${baseUrl}${SITE_PATH}/c/${collection.slug}/`,
       image: shown[0]?.shareImage ?? shown[0]?.pinImage ?? shown[0]?.fallback ?? null,
       jsonLd: {
@@ -937,8 +969,12 @@ function homePage(items: SiteItem[], baseUrl: string): string {
 
   return layout(
     {
-      title: `${BRAND} · O catálogo dos achados baratinhos da Shopee`,
-      description: `${items.length} achados úteis da Shopee a partir de ${brl(cheapest.price)}, escolhidos todo dia. Preço com data da consulta e link direto para a loja.`,
+      title: isChristmasSeason()
+        ? `Achadinhos da Shopee e achados de Natal · ${BRAND}`
+        : `${BRAND} · O catálogo dos achados baratinhos da Shopee`,
+      description: isChristmasSeason()
+        ? `Achadinhos da Shopee escolhidos todo dia, com achados de Natal: ${items.length} produtos a partir de ${brl(cheapest.price)}, preço com data e link direto para a loja.`
+        : `${items.length} achados úteis da Shopee a partir de ${brl(cheapest.price)}, escolhidos todo dia. Preço com data da consulta e link direto para a loja.`,
       canonical: `${baseUrl}/`,
       image: `${baseUrl}${SITE_PATH}/og/home.jpg?v=${cheapest.id}`,
       jsonLd: {
@@ -1072,8 +1108,8 @@ function productPage(item: SiteItem, items: SiteItem[], baseUrl: string): string
 
   return layout(
     {
-      title: productPageTitle(item.title, item.price),
-      description: metaDescription(item.description),
+      title: productPageTitle(seoName(item), item.price),
+      description: productMetaDescription(item),
       canonical: `${baseUrl}${item.path}`,
       jsonLd: {
         '@context': 'https://schema.org',
